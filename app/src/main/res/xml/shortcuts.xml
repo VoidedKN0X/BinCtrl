@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcuts (long-press the BinCtrl icon). They only open BinCtrl there; the app lock asks first. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_calendar"
+        android:shortcutId="calendar"
+        android:shortcutShortLabel="@string/tab_calendar">
+        <intent
+            android:action="com.vknxworks.binctrl.CALENDAR"
+            android:targetClass="com.vknxworks.binctrl.MainActivity"
+            android:targetPackage="com.vknxworks.binctrl" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_guide"
+        android:shortcutId="guide"
+        android:shortcutShortLabel="@string/shortcut_guide">
+        <intent
+            android:action="com.vknxworks.binctrl.GUIDE"
+            android:targetClass="com.vknxworks.binctrl.MainActivity"
+            android:targetPackage="com.vknxworks.binctrl" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_parks"
+        android:shortcutId="parks"
+        android:shortcutShortLabel="@string/recycling_parks">
+        <intent
+            android:action="com.vknxworks.binctrl.PARKS"
+            android:targetClass="com.vknxworks.binctrl.MainActivity"
+            android:targetPackage="com.vknxworks.binctrl" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="add"
+        android:shortcutShortLabel="@string/add_an_address">
+        <intent
+            android:action="com.vknxworks.binctrl.ADD_ADDRESS"
+            android:targetClass="com.vknxworks.binctrl.MainActivity"
+            android:targetPackage="com.vknxworks.binctrl" />
+    </shortcut>
+</shortcuts>

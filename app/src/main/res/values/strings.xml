@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BinCtrl</string>
+    <string name="group_about">About</string>
+    <string name="support_title">Support BinCtrl</string>
+    <string name="bugs_title">Report a bug</string>
+    <string name="bugs_subtitle">Found a problem or have an idea? Open an issue on GitHub</string>
+    <string name="source_title">Source code</string>
+    <string name="source_subtitle">github.com/VoidedKN0X/BinCtrl</string>
+    <string name="licence_title">Licence</string>
+    <string name="licence_subtitle">GNU General Public License v3.0</string>
+    <string name="about_footer">BinCtrl %1$s · VKNXWorks</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <!-- You page (tap the profile picture) -->
+    <string name="you_title">You</string>
+    <string name="label_profile">Profile</string>
+    <string name="label_app">App</string>
+    <string name="label_lock_brand">VKNXWorks · Ctrl</string>
+    <string name="label_footer_badges">Google-free · Telemetry-free · arm64</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Tabs -->
+
+    <!-- Units -->
+
+    <!-- Privacy and security: the shared Ctrl series app lock -->
+    <string name="group_privacy">Privacy and security</string>
+    <string name="app_lock">App lock</string>
+    <string name="hide_screenshots">Hide in screenshots</string>
+    <string name="hide_screenshots_subtitle">Screenshots and screen recordings show a blank screen</string>
+    <string name="hide_recents">Hide in recent apps</string>
+    <string name="hide_recents_subtitle">The recent apps view shows a blank card instead of the app</string>
+    <string name="lock_title">Locked</string>
+    <string name="lock_prompt_title">Unlock BinCtrl</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_use_fingerprint">Use fingerprint</string>
+    <string name="lock_fingerprint_failed">Couldn\'t unlock with your fingerprint. Use your PIN.</string>
+    <string name="lock_fingerprint_changed">A fingerprint was added or removed. Unlock with your PIN, then turn fingerprint unlock on again.</string>
+    <string name="lock_enter_pin">Enter your PIN</string>
+    <string name="lock_pin_required">Enter your PIN. It\'s needed after a restart and every 72 hours.</string>
+    <string name="lock_wrong_pin">Wrong PIN</string>
+    <string name="lock_too_many">Too many tries. Try again in %1$d s</string>
+    <string name="lock_forgot">Forgot PIN?</string>
+    <string name="lock_forgot_title">Forgot your PIN?</string>
+    <string name="lock_forgot_screen_lock">Your phone\'s screen lock is asked for first, so only you can reset it.</string>
+    <string name="lock_reset_prompt_title">Reset BinCtrl\'s app lock</string>
+    <string name="lock_reset_prompt_subtitle">Use your phone\'s screen lock to confirm it\'s you</string>
+    <string name="lock_reset_prompt_failed">Couldn\'t show the screen lock prompt</string>
+    <string name="lock_forgot_confirm">Delete everything and reset</string>
+    <string name="lock_choose_pin">Choose an app PIN</string>
+    <string name="lock_change_pin">Change app PIN</string>
+    <string name="lock_change_intro">At least %1$d digits, different from your phone\'s PIN.</string>
+    <string name="lock_change_pin_subtitle">At least %1$d digits, separate from your phone\'s PIN</string>
+    <string name="lock_turn_off">Turn off app lock</string>
+    <string name="lock_turn_off_intro">Enter your app PIN to turn the lock off.</string>
+    <string name="lock_enter_current_pin">Enter your current PIN</string>
+    <string name="lock_repeat_pin">Enter the same PIN again</string>
+    <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
+    <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
+    <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
+    <string name="lock_ok">OK</string>
+    <string name="lock_next">Next</string>
+    <string name="lock_done">Done</string>
+    <string name="lock_delete_digit">Delete</string>
+    <string name="lock_fingerprint">Unlock with fingerprint</string>
+    <string name="lock_fingerprint_subtitle">Only strong biometrics such as your fingerprint, checked by the phone\'s secure hardware. The PIN is still needed after a restart and every 72 hours.</string>
+    <string name="lock_fingerprint_unavailable">Set up a fingerprint on this phone first</string>
+    <string name="lock_fingerprint_setup_failed">Couldn\'t set up fingerprint unlock</string>
+    <string name="lock_fingerprint_enable_title">Turn on fingerprint unlock</string>
+    <string name="lock_fingerprint_enable_subtitle">Confirm your fingerprint</string>
+    <string name="lock_again">Lock again</string>
+    <string name="lock_again_immediately">As soon as you leave the app</string>
+    <string name="lock_again_1m">After 1 minute away</string>
+    <string name="lock_again_5m">After 5 minutes away</string>
+    <string name="lock_again_15m">After 15 minutes away</string>
+    <string name="lock_again_1h">After 1 hour away</string>
+    <string name="lock_again_restart">Only when the app restarts</string>
+    <string name="back">Back</string>
+    <string name="selected">Selected</string>
+    <string name="save">Save</string>
+
+    <!-- Common -->
+    <string name="clear">Clear</string>
+
+    <!-- Tabs -->
+
+    <!-- Calculator -->
+
+    <!-- Memory and named values -->
+
+    <!-- History -->
+
+    <!-- "Calculate" in other apps' text selection -->
+
+    <!-- Converter -->
+
+    <!-- Work tools -->
+
+    <!-- Settings -->
+
+    <!-- Settings export and import -->
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
+    <string name="island_reduce_transparency">Reduce transparency</string>
+    <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
+    <!-- Easter eggs -->
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="more">More</string>
+    <string name="searching">Searching…</string>
+    <string name="close">Close</string>
+    <string name="saved">Saved</string>
+    <string name="remove">Remove</string>
+    <string name="settings_subtitle">Reminders, calendar app, appearance, app lock</string>
+    <string name="app_lock_subtitle">Ask for an app PIN (and optionally your fingerprint) when opening BinCtrl</string>
+    <string name="lock_prompt_subtitle">Your addresses and waste calendar</string>
+    <string name="lock_forgot_body">The PIN can\'t be recovered. BinCtrl will remove your addresses and their calendars (that\'s what the lock protects), reset its settings and turn the app lock off.</string>
+    <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, BinCtrl will have to remove your addresses.</string>
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_footer">A file with your addresses and settings. Never your PIN or app lock.</string>
+    <string name="backup_save">Back up to a file</string>
+    <string name="backup_save_sub">Addresses and settings</string>
+    <string name="backup_restore">Restore from a file</string>
+    <string name="backup_restore_sub">Replaces your addresses and settings, after you confirm</string>
+    <string name="backup_restore_title">Restore this backup?</string>
+    <string name="backup_restore_body">Made on %1$s.\n\nAddresses: %2$d (replaces your %3$d)\n\nYour settings are replaced too; privacy settings can only get stricter. Your PIN and app lock stay as they are.</string>
+    <string name="backup_restore_confirm">Restore</string>
+    <string name="backup_restored">Restored</string>
+    <string name="backup_not_valid">That isn\'t a BinCtrl backup</string>
+    <string name="backup_too_new">This file was made by a newer BinCtrl. Update the app first.</string>
+    <string name="privacy_footer">BinCtrl only talks to Recycle! (Fost Plus), over HTTPS, and sends it only your addresses\' postcodes, streets and house numbers. No account, no analytics, no tracking.</string>
+    <string name="privacy_footer_locked">While BinCtrl is locked, nothing is shown. Reminders still come, so turn them off if they shouldn\'t show.</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_sorting">Sorting</string>
+    <string name="tab_parks">Parks</string>
+    <string name="shortcut_guide">Sorting guide</string>
+    <string name="refresh">Refresh</string>
+    <string name="addresses">Addresses</string>
+    <string name="manage_addresses">Manage addresses</string>
+    <string name="offline_since">Offline · %1$s · %2$s</string>
+    <string name="place_updated">%1$s · updated %2$s</string>
+    <string name="loading_calendar">Loading the calendar…</string>
+    <string name="just_now">Just now</string>
+    <string name="min_ago">%1$d min ago</string>
+    <string name="h_ago">%1$d h ago</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="today_lower">today</string>
+    <string name="tomorrow_lower">tomorrow</string>
+    <string name="in_days">in %1$d days</string>
+    <string name="in_weeks">in %1$d weeks</string>
+    <string name="err_not_found">Recycle! doesn\'t know this address</string>
+    <string name="err_busy">Recycle! is busy. Try again in a minute.</string>
+    <string name="err_server">Recycle! has a problem right now. Try again later.</string>
+    <string name="err_too_big">Recycle! sent too much data</string>
+    <string name="err_timeout">Recycle! took too long to answer</string>
+    <string name="err_offline">Can\'t reach Recycle!. Check your connection.</string>
+    <string name="err_network">Network error</string>
+    <string name="err_bad_data">Recycle! sent something unexpected</string>
+    <string name="err_other">Something went wrong</string>
+    <string name="no_address">No address yet</string>
+    <string name="no_address_body">Add your address to see when your waste is collected. Collection data from Recycle! (Fost Plus), for every municipality in Belgium.</string>
+    <string name="no_address_short">Add your address to see when your waste is collected.</string>
+    <string name="add_your_address">Add your address</string>
+    <string name="couldnt_load">Couldn\'t load the calendar</string>
+    <string name="try_again">Try again</string>
+    <string name="next_collection">Next collection</string>
+    <string name="no_collections">No collections</string>
+    <string name="no_collections_body">Recycle! has no collections for this address. Check the house number, or ask your municipality.</string>
+    <string name="nothing_coming">Nothing in the coming weeks.</string>
+    <string name="changes">Changes</string>
+    <string name="day_cancelled">%1$s: cancelled</string>
+    <string name="moved_to">Moved to %1$s</string>
+    <string name="instead_of">Instead of %1$s</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="changed">Changed</string>
+    <string name="whole_calendar">The whole calendar</string>
+    <string name="more_info">More info</string>
+    <string name="your_waste_company">Your waste company</string>
+    <string name="waste_not_collected">Waste not collected?</string>
+    <string name="call_x">Call %1$s</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="nothing_collected">Nothing collected</string>
+    <string name="this_month">This month</string>
+    <string name="your_calendar_app">Your calendar app</string>
+    <string name="calendar_app_footer">Every collection from today on, as all-day events. Adding it again later skips the ones already there.</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="add_to_calendar_sub">Opens the collections in your calendar app (DateCtrl) to import</string>
+    <string name="export_ics">Export as .ics file</string>
+    <string name="no_calendar_app">No calendar app found. Export the .ics file instead (%1$s).</string>
+    <string name="couldnt_write">Couldn\'t write the file</string>
+    <string name="ics_calendar_name">Waste collection · %1$s</string>
+    <string name="waste_collection">Waste collection</string>
+    <string name="no_guide">No sorting guide</string>
+    <string name="no_guide_body">Recycle! has no sorting guide for this address yet. Refresh to try again.</string>
+    <string name="guide_search_hint">What do you want to throw away?</string>
+    <string name="fractions">Fractions</string>
+    <string name="fractions_footer">As your waste company sorts them. Tap one to see what goes in and what doesn\'t.</string>
+    <string name="nothing_found">Nothing found</string>
+    <string name="nothing_found_guide">Try another word, or look through the fractions. When in doubt, ask your waste company.</string>
+    <string name="goes_in">Goes in</string>
+    <string name="doesnt_go_in">Doesn\'t go in</string>
+    <string name="not_here">Not here: %1$s</string>
+    <string name="what_goes_in">What goes in</string>
+    <string name="what_doesnt">What doesn\'t</string>
+    <string name="good_to_know">Good to know</string>
+    <string name="no_details">No details</string>
+    <string name="no_details_body">Recycle! has no details for this one.</string>
+    <string name="recycling_parks">Recycling parks</string>
+    <string name="no_parks">No recycling parks known</string>
+    <string name="no_parks_body">Recycle! lists none for this postcode. Your waste company\'s site has them.</string>
+    <string name="other_points">Other collection points</string>
+    <string name="other_points_row">Glass bins, Bebat points and thrift stores</string>
+    <string name="other_points_sub">Around your recycling parks</string>
+    <string name="closed">Closed</string>
+    <string name="open_until">Open now · until %1$s</string>
+    <string name="closed_opens">Closed · opens %1$s</string>
+    <string name="open_in_maps">Open in maps</string>
+    <string name="hours_this_week">Opening hours this week</string>
+    <string name="other_hours_on">%1$s: other hours</string>
+    <string name="other_hours_coming">Other hours coming up</string>
+    <string name="collection_points">Collection points</string>
+    <string name="glass_bins">Glass bins</string>
+    <string name="bebat">Bebat (batteries)</string>
+    <string name="thrift_stores">Thrift stores</string>
+    <string name="no_area">No area to look in</string>
+    <string name="no_area_body">Recycle! knows no recycling parks for this postcode, so BinCtrl doesn\'t know where to look.</string>
+    <string name="couldnt_load_them">Couldn\'t load them</string>
+    <string name="none_around">None around here</string>
+    <string name="n_found">%1$d found. Tap one to open it in your maps app.</string>
+    <string name="no_location">Recycle! has no location for this one</string>
+    <string name="no_maps_app">No maps app found</string>
+    <string name="addresses_footer">The tabs show the address you pick at the top. Reminders come for every address that has them on.</string>
+    <string name="addresses_subtitle">Add, rename, reorder, reminders</string>
+    <string name="remind">Remind</string>
+    <string name="rename">Rename</string>
+    <string name="rename_body">Your own name for %1$s, like \"Home\". Leave it empty for the street.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="remove_x">Remove %1$s?</string>
+    <string name="remove_body">Its calendar and reminders go too.</string>
+    <string name="add_an_address">Add an address</string>
+    <string name="step_postcode">Step 1 of 3 · Postcode</string>
+    <string name="step_street">Step 2 of 3 · Street</string>
+    <string name="step_house">Step 3 of 3 · House number</string>
+    <string name="postcode_or_town">Postcode or municipality</string>
+    <string name="postcode_hint">Type your postcode (like 9000) or your municipality\'s name. Addresses and calendars come from Recycle! (Fost Plus).</string>
+    <string name="street">Street</string>
+    <string name="street_hint">Type at least two letters of your street.</string>
+    <string name="nothing_found_spelling">Nothing found. Check the spelling.</string>
+    <string name="house_number">House number</string>
+    <string name="house_hint">Collections can differ along a street, so the house number counts.</string>
+    <string name="name_optional">Name (optional), like Home</string>
+    <string name="remind_this_address">Reminders for this address</string>
+    <string name="remind_this_address_sub">Set the times in Settings</string>
+    <string name="add_address">Add address</string>
+    <string name="enter_house">Enter your house number.</string>
+    <string name="checking">Checking with Recycle!…</string>
+    <string name="no_collections_found">No collections found</string>
+    <string name="no_collections_found_body">Recycle! has no collections for this address in the coming three months. Is the house number right? You can add it anyway.</string>
+    <string name="add_anyway">Add anyway</string>
+    <string name="added_x">Added %1$s</string>
+    <string name="reminders">Reminders</string>
+    <string name="reminders_off_background">Reminders are off while BinCtrl doesn\'t run in the background.</string>
+    <string name="reminders_turn_on">Turn on a time below and reminders for an address.</string>
+    <string name="reminders_how">Android\'s alarm clock starts BinCtrl briefly at these times, so nothing keeps running in between.</string>
+    <string name="reminders_footer">A reminder only comes when something is collected, and a time missed while the phone was off still reminds you if it isn\'t too late.</string>
+    <string name="run_in_background">Run in the background</string>
+    <string name="run_in_background_sub">Lets BinCtrl send the reminders below while it\'s closed; nothing stays running in between. Off: no reminders.</string>
+    <string name="evening_before">The evening before</string>
+    <string name="evening_before_sub">What to put out tonight</string>
+    <string name="morning_of">The morning of</string>
+    <string name="morning_of_sub">What is collected today</string>
+    <string name="at">At</string>
+    <string name="reminders_for_n_of">Reminders for %1$d of %2$d</string>
+    <string name="notifications_off">Notifications are off for BinCtrl</string>
+    <string name="notifications_off_sub">Reminders can\'t show. Tap to allow them in Android\'s settings.</string>
+    <string name="send_test">Send a test reminder</string>
+    <string name="send_test_sub">The next collection of the address on screen, now</string>
+    <string name="no_collection_to_remind">No collection coming up to remind you of</string>
+    <string name="remind_me_about">Remind me about</string>
+    <string name="remind_me_about_footer">Fractions you put out yourself. Turned off, they still show in the calendar.</string>
+    <string name="events">Events</string>
+    <string name="remind_events_sub">Special collections and campaigns of your waste company</string>
+    <string name="show">Show</string>
+    <string name="show_events_sub">Your waste company\'s events in Upcoming and the calendar</string>
+    <string name="weeks_in_upcoming">Weeks in Upcoming</string>
+    <string name="time">Time</string>
+    <string name="clock_system">Like the phone</string>
+    <string name="clock_24">24 hours</string>
+    <string name="clock_12">12 hours</string>
+    <string name="storage">Storage</string>
+    <string name="storage_footer">Each address\'s calendar, sorting guide, recycling parks and the logos are kept so they show without a connection.</string>
+    <string name="clear_saved_data">Clear saved data</string>
+    <string name="cleared">Cleared</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_reminders_body">The evening before and the morning of a collection</string>
+    <string name="remind_tomorrow">Tomorrow: %1$s</string>
+    <string name="remind_today">Today: %1$s</string>
+    <string name="remind_put_out">Put it out this evening.</string>
+    <string name="remind_collected_today">It\'s collected today.</string>
+    <string name="remind_instead">%1$s comes instead of on %2$s.</string>
+    <string name="remind_instead_reason">%1$s comes instead of on %2$s (%3$s).</string>
+    <string name="join_and">%1$s and %2$s</string>
+    <string name="reminders_on">reminders on</string>
+    <string name="reminders_off">reminders off</string>
+    <string name="data_source">Where the data comes from</string>
+    <string name="data_source_footer">No account, no tracking: BinCtrl asks Recycle! only for your addresses\' postcodes, streets and house numbers. BinCtrl is not made or endorsed by Fost Plus.</string>
+    <string name="recycle_sub">Collection calendars, the sorting guide, recycling parks and collection points, as on recycleapp.be</string>
+    <string name="waste_company_sub">Changes, holidays and events come from them through Recycle!</string>
+    <plurals name="kinds">
+        <item quantity="one">%1$d kind</item>
+        <item quantity="other">%1$d kinds</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="addresses_count">
+        <item quantity="one">%1$d address</item>
+        <item quantity="other">%1$d addresses</item>
+    </plurals>
+</resources>

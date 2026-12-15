@@ -1,0 +1,22 @@
+# Changelog
+
+What changed in each BinCtrl release. Every release on the [Releases page](https://github.com/VoidedKN0X/BinCtrl/releases) also lists the exact changes in that build.
+
+To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
+
+## v0.1.0 (2026-12-15)
+
+The first Android version of BinCtrl, the Ctrl series' waste collection calendar for Belgium (until now only on Linux phones). It reads the public Recycle! data of Fost Plus, without an account.
+
+### New
+- **Addresses** in three steps (postcode, street, house number), checked with Recycle! before they're added; up to 12, with your own names, reordered and switched at the top of every tab.
+- **Upcoming:** the next collection large with the fractions' logos and colours, changes (moved for a holiday, cancelled) in their own card, every collection day of the coming 4 to 26 weeks, the waste company's events and **Waste not collected?**
+- **Calendar:** a month at a time with a coloured dot per collection, changed days marked, the chosen day's collections and the month's fractions.
+- **Reminders** the evening before and/or the morning of, per address and per fraction, optionally for events, through Android's alarm clock (nothing keeps running in between). A time missed while the phone was off still reminds you if it isn't too late. **Send a test reminder**.
+- **Sorting guide** with pictures and links, and a search that shows where something goes and where it must not go.
+- **Recycling parks:** open now or when they open next, the week's hours, holidays, notes and **Open in maps**; glass bins, Bebat points and thrift stores around them.
+- **Add to calendar** (an .ics file for DateCtrl or another calendar app) and **Export as .ics file**.
+- Everything kept on the phone, encrypted, and shown offline.
+- **Launcher shortcuts:** Calendar, Sorting guide, Recycling parks, Add an address.
+- **Backup and restore** of addresses and settings in the same format as BinCtrl for Linux, the **app lock** with PIN and fingerprint, **Hide in screenshots** and **Hide in recent apps**.
+- English, Dutch, French and German.
