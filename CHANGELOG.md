@@ -4,6 +4,12 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.1 (2026-12-15)
+
+### Fixed
+- **Finding your town:** a town's name ("Rumbeke", "Roeselare", "Sint Niklaas", "Liège" or "Luik") now finds its postcode; Recycle! only searches by number, so BinCtrl looks the name up on the phone in a list of Belgian place names (GeoNames, CC BY 4.0) and asks Recycle! for those postcodes. "8800 Rumbeke" works too.
+- **Every place of a postcode:** a postcode with several places lists each on its own row (8800: Roeselare, Beveren, Oekene, Rumbeke), and the one you pick is what the address shows. Before, 8800 only showed as "8800 Beveren".
+
 ## v0.1.0 (2026-12-15)
 
 The first Android version of BinCtrl, the Ctrl series' waste collection calendar for Belgium (until now only on Linux phones). It reads the public Recycle! data of Fost Plus, without an account.

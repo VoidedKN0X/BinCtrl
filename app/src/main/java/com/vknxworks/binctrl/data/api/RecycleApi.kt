@@ -14,6 +14,10 @@ import com.vknxworks.binctrl.data.model.long
 import com.vknxworks.binctrl.data.model.obj
 import com.vknxworks.binctrl.data.model.str
 import com.vknxworks.binctrl.data.model.at
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import java.io.IOException
@@ -30,13 +34,27 @@ enum class ApiProblem { NOT_FOUND, BUSY, SERVER, TOO_BIG, TIMEOUT, OFFLINE, NETW
 
 class ApiException(val problem: ApiProblem, val code: Int = 0) : IOException(problem.name)
 
-/** A postcode with its municipality ("9000 Gent"). */
+/**
+ * A postcode with one of its places ("8800 Rumbeke"): the API keeps one id per postcode, so every place of a
+ * postcode shares it; the place you pick is what the address shows.
+ */
 data class Zipcode(
-    /** The API's id ("9000-44021"). */
+    /** The API's id ("8800-36015"). */
     val id: String,
     val code: String,
+    /** The place ("Rumbeke"). */
     val city: Names,
-)
+    /** The municipality it belongs to ("Roeselare"). */
+    val municipality: Names = Names(),
+) {
+    /** The municipality, when it isn't the place itself ("Roeselare" under "8800 Rumbeke"). */
+    val municipalityLine: String
+        get() {
+            val c = city.get()
+            val m = municipality.get()
+            return if (m.isEmpty() || Places.fold(c) == Places.fold(m)) "" else m
+        }
+}
 
 /** A street in a postcode. */
 data class Street(val id: String, val name: Names)
@@ -138,18 +156,28 @@ class RecycleApi(private val userAgent: String, private val testBase: String? = 
 
     private fun items(v: JsonElement): List<JsonElement> = v["items"].arr
 
-    /** Postcodes and municipalities matching [q] ("9000", "Gent"). */
-    fun zipcodes(q: String): List<Zipcode> {
-        val v = call(false, "/zipcodes?q=${enc(q.trim())}")
-        return items(v)
-            .filter { it["available"].bool != false }
-            .mapNotNull { z ->
-                val id = z["id"].str ?: return@mapNotNull null
-                val code = z["code"].str ?: return@mapNotNull null
-                val names = z["names"].at(0) ?: z["city"]["names"]
-                Zipcode(id, code, Names.from(names))
+    private fun zipcodeAnswer(code: String): JsonElement = call(false, "/zipcodes?q=${enc(code)}")
+
+    /**
+     * The postcode step's search: a postcode ("8800", "88"), a postcode with a place ("8800 Rumbeke") or a place's
+     * name ("Rumbeke", "Liège"). The API only searches by number: names are looked up in the bundled list of
+     * places ([Places]) first, then their postcodes (at most a few, at the same time) asked of Recycle!.
+     */
+    fun zipcodes(q: String): List<Zipcode> = when (val query = Places.parse(q)) {
+        is Places.Query.Number -> zipcodeRows(zipcodeAnswer(query.digits))
+        is Places.Query.CodeAndName -> {
+            val rows = zipcodeRows(zipcodeAnswer(query.code), query.code)
+            if (Places.fold(query.name).isEmpty()) rows else rowsNamed(rows, query.name)
+        }
+        is Places.Query.Name -> {
+            val codes = Places.lookup(query.name)
+            val answers = runBlocking(Dispatchers.IO) {
+                codes.map { code -> async { code to runCatching { zipcodeAnswer(code) } } }.awaitAll()
             }
-            .sortedWith(compareBy<Zipcode>({ it.code }, { it.city.get() }))
+            val hits = answers.mapNotNull { (code, r) -> r.getOrNull()?.let { code to it } }
+            if (hits.isEmpty()) answers.firstNotNullOfOrNull { it.second.exceptionOrNull() }?.let { throw it }
+            nameRows(hits, query.name)
+        }
     }
 
     /** Streets in postcode [zipcodeId] matching [q]. */
@@ -246,4 +274,49 @@ class RecycleApi(private val userAgent: String, private val testBase: String? = 
             return o.toString()
         }
     }
+}
+
+/**
+ * One row per place of every postcode in a /zipcodes answer (8800: Roeselare, then Beveren, Oekene, Rumbeke), only
+ * postcode [code] if given; postcodes Recycle! doesn't serve are left out.
+ */
+fun zipcodeRows(v: JsonElement, code: String? = null): List<Zipcode> {
+    val out = mutableListOf<Zipcode>()
+    for (z in v["items"].arr) {
+        if (z["available"].bool == false) continue
+        val id = z["id"].str ?: continue
+        val c = z["code"].str ?: continue
+        if (code != null && code != c) continue
+        val municipality = Names.from(z["city"]["names"])
+        val names = z["names"].arr.map { Names.from(it) }.filter { !it.isEmpty() }.ifEmpty { listOf(municipality) }
+        fun main(n: Names) = !municipality.isEmpty() && n == municipality
+        names.sortedWith(compareBy({ !main(it) }, { Places.fold(it.get()) }))
+            .distinctBy { Places.fold(it.get()) }
+            .forEach { out += Zipcode(id, c, it, municipality) }
+    }
+    // Sorted by postcode; a postcode's places stay together, its municipality first.
+    return out.sortedBy { it.code }
+}
+
+/** How well a row's place matches the name [q] (folded), in any of its languages. */
+private fun rowRank(z: Zipcode, q: String): Int? = z.city.map.values.mapNotNull { Places.rank(Places.fold(it), q) }.minOrNull()
+
+/**
+ * The rows of [rows] whose place matches the name [q], best first; if none does (a hamlet Recycle! doesn't list, a
+ * name in another language), the municipality's rows.
+ */
+fun rowsNamed(rows: List<Zipcode>, q: String): List<Zipcode> {
+    val f = Places.fold(q)
+    val hit = rows.withIndex().mapNotNull { (i, z) -> rowRank(z, f)?.let { Triple(it, i, z) } }
+    if (hit.isEmpty()) return rows.filter { it.municipalityLine.isEmpty() }
+    return hit.sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
+}
+
+/** The rows for a name from the answers for its postcodes (in the order [Places.lookup] ranked them): the places that match it, the best matches first. */
+fun nameRows(answers: List<Pair<String, JsonElement>>, name: String): List<Zipcode> {
+    val f = Places.fold(name)
+    return answers.withIndex()
+        .flatMap { (i, a) -> rowsNamed(zipcodeRows(a.second, a.first), name).map { Triple(rowRank(it, f) ?: 4, i, it) } }
+        .sortedWith(compareBy({ it.first }, { it.second }))
+        .map { it.third }
 }

@@ -283,6 +283,7 @@
     <string name="data_source_footer">Pas de compte, pas de pistage : BinCtrl ne demande à Recycle! que les codes postaux, rues et numéros de vos adresses. BinCtrl n\'est ni conçu ni approuvé par Fost Plus.</string>
     <string name="recycle_sub">Calendriers de collecte, guide de tri, recyparcs et points de collecte, comme sur recycleapp.be</string>
     <string name="waste_company_sub">Les changements, jours fériés et événements viennent d\'eux via Recycle!</string>
+    <string name="geonames_sub">Noms de localités pour trouver votre commune par son nom (CC BY 4.0)</string>
     <plurals name="kinds">
         <item quantity="one">%1$d type</item>
         <item quantity="other">%1$d types</item>

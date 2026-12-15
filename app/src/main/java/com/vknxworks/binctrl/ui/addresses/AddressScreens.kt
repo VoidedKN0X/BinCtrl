@@ -218,6 +218,7 @@ private fun <T> SearchStep(
     search: (String) -> List<T>,
     row: (T) -> String,
     pick: (T) -> Unit,
+    sub: (T) -> String = { "" },
 ) {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
@@ -266,14 +267,14 @@ private fun <T> SearchStep(
             if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.padding(horizontal = Gutter + 16.dp, vertical = 8.dp))
             if (results.isNotEmpty()) {
                 Group {
-                    for (r in results) GroupRow(row(r), showChevron = true, onClick = { pick(r) })
+                    for (r in results) GroupRow(row(r), sub(r).ifEmpty { null }, showChevron = true, onClick = { pick(r) })
                 }
             }
         }
     }
 }
 
-/** Step 1: the postcode (or the municipality's name). */
+/** Step 1: the postcode or the town's name; one row per place of a postcode ("8800 Rumbeke"). */
 @Composable
 fun AddZipcodeScreen() {
     val c = LocalContext.current.container
@@ -286,6 +287,7 @@ fun AddZipcodeScreen() {
         min = 2,
         search = { c.api.zipcodes(it) },
         row = { "${it.code} ${it.city.get()}" },
+        sub = { it.municipalityLine },
         pick = { z -> nav.navigate(AddStreetRoute(z.id, z.code, z.city.encode())) },
     )
 }

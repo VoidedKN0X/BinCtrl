@@ -116,6 +116,7 @@ fun YouScreen() {
             Group(stringResource(R.string.data_source), footer = stringResource(R.string.data_source_footer)) {
                 GroupRow("Recycle! (Fost Plus)", stringResource(R.string.recycle_sub), icon = Icons.Outlined.Language, showChevron = true, onClick = { openUrl(context, "https://www.recycleapp.be/") })
                 GroupRow(stringResource(R.string.your_waste_company), stringResource(R.string.waste_company_sub), icon = Icons.Outlined.Language, showChevron = true, onClick = { openUrl(context, "https://www.fostplus.be/") })
+                GroupRow("GeoNames", stringResource(R.string.geonames_sub), icon = Icons.Outlined.Language, showChevron = true, onClick = { openUrl(context, "https://www.geonames.org/") })
             }
 
             Group(stringResource(R.string.group_about)) {

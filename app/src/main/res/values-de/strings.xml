@@ -283,6 +283,7 @@
     <string name="data_source_footer">Kein Konto, kein Tracking: BinCtrl fragt Recycle! nur nach Postleitzahl, Straße und Hausnummer deiner Adressen. BinCtrl ist nicht von Fost Plus gemacht oder unterstützt.</string>
     <string name="recycle_sub">Abfuhrkalender, Sortierhilfe, Recyclinghöfe und Sammelstellen, wie auf recycleapp.be</string>
     <string name="waste_company_sub">Änderungen, Feiertage und Aktionen kommen von ihnen über Recycle!</string>
+    <string name="geonames_sub">Ortsnamen, um deine Gemeinde nach Namen zu finden (CC BY 4.0)</string>
     <plurals name="kinds">
         <item quantity="one">%1$d Art</item>
         <item quantity="other">%1$d Arten</item>

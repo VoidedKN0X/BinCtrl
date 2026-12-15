@@ -279,6 +279,7 @@
     <string name="data_source_footer">Geen account, geen tracking: BinCtrl vraagt Recycle! alleen naar de postcodes, straten en huisnummers van je adressen. BinCtrl is niet gemaakt of goedgekeurd door Fost Plus.</string>
     <string name="recycle_sub">Ophaalkalenders, de sorteerwijzer, recyclageparken en inzamelpunten, zoals op recycleapp.be</string>
     <string name="waste_company_sub">Wijzigingen, feestdagen en evenementen komen van hen via Recycle!</string>
+    <string name="geonames_sub">Plaatsnamen om je gemeente op naam te vinden (CC BY 4.0)</string>
     <plurals name="kinds">
         <item quantity="one">%1$d soort</item>
         <item quantity="other">%1$d soorten</item>

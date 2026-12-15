@@ -12,7 +12,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 
 ## Features
 
-- **Addresses:** add one in three steps, as Recycle! knows it: postcode (or the municipality's name), street, house number; checked with Recycle! before it's added (and you're told when it has no collections). Up to 12 addresses, each with your own name ("Home"), reorder, remove; switch between them at the top of every tab
+- **Addresses:** add one in three steps, as Recycle! knows it: postcode or town (every place of a postcode on its own row, like "8800 Rumbeke" next to "8800 Roeselare", and the one you pick is what the address shows; a town's name is looked up on the phone), street, house number; checked with Recycle! before it's added (and you're told when it has no collections). Up to 12 addresses, each with your own name ("Home"), reorder, remove; switch between them at the top of every tab
 - **Upcoming:** the next collection large, with the fractions' own logos and colours (PMD, paper-cardboard, residual waste, GFT/organic, glass, textile, Christmas trees, … exactly as your waste company calls them, in your language); changes in their own card (moved for a public holiday: "Mon 6 Apr → Wed 8 Apr · Public holiday"); then every collection day of the coming 4, 8, 12 or 26 weeks, cancelled collections struck through, replacement days marked; the waste company's events (tap for the details and their link); and your waste company with **Waste not collected?** (their page and phone number)
 - **Calendar:** a month at a time (buttons or swipe), a dot in the fraction's colour for every collection, a mark on changed days, today and the chosen day highlighted; the chosen day's collections below and the month's fractions with how often they come
 - **Reminders** (off until you turn them on): the evening before (at a time you choose, 16:00 to 23:30) and/or the morning of (4:00 to 11:30), per address and per fraction ("Remind me about"), and optionally for events. "Tomorrow: PMD and Paper-cardboard · Put it out this evening", with a note when a collection comes instead of on another day. Tapping one opens the calendar on that day. **Send a test reminder** sends one for the next collection
@@ -115,6 +115,8 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 
 BinCtrl is not made or endorsed by Fost Plus or any waste company. Collection calendars, fractions, logos, the sorting guide, recycling parks and collection points come from [Recycle!](https://www.recycleapp.be/) and the waste companies that publish through it.
 
+Finding a postcode by a town's name uses a list of Belgian postcodes and place names built into BinCtrl, made from the postal code data of [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), with the other languages' names of larger towns added (`app/src/main/resources/com/vknxworks/binctrl/places-be.tsv`, made by BinCtrl for Linux's `scripts/make-places.py`). The search happens on the phone; only the postcodes found are sent to Recycle!.
+
 ## What BinCtrl can't do on Android
 
 - **Brussels:** addresses in the Brussels-Capital Region have no collections in Recycle!'s data (Bruxelles-Propreté publishes its own calendar), so BinCtrl can't show them.
@@ -205,4 +207,4 @@ Native Android apps for self-hosted services and everyday tools, all with the sa
 
 BinCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKNXWorks
 
-BinCtrl uses your phone's own fonts; nothing is downloaded. The fractions' logos and the sorting guide's pictures belong to Fost Plus and the waste companies and are shown as Recycle! serves them.
+BinCtrl uses your phone's own fonts; nothing is downloaded. The fractions' logos and the sorting guide's pictures belong to Fost Plus and the waste companies and are shown as Recycle! serves them. The list of postcodes and place names comes from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

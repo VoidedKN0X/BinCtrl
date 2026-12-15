@@ -312,6 +312,7 @@
     <string name="data_source_footer">No account, no tracking: BinCtrl asks Recycle! only for your addresses\' postcodes, streets and house numbers. BinCtrl is not made or endorsed by Fost Plus.</string>
     <string name="recycle_sub">Collection calendars, the sorting guide, recycling parks and collection points, as on recycleapp.be</string>
     <string name="waste_company_sub">Changes, holidays and events come from them through Recycle!</string>
+    <string name="geonames_sub">Place names for finding your town by name (CC BY 4.0)</string>
     <plurals name="kinds">
         <item quantity="one">%1$d kind</item>
         <item quantity="other">%1$d kinds</item>
