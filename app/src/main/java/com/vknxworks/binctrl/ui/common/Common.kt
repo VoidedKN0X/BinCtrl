@@ -1,5 +1,6 @@
 package com.vknxworks.binctrl.ui.common
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -290,14 +291,17 @@ fun rememberAsset(path: String): ImageBitmap? {
     return bmp
 }
 
-/** A fraction's badge: its logo (the white one) on a circle in its colour; the first letter until the logo is there. */
+/**
+ * A fraction's badge: its logo (the white one) on a circle in its colour; the first letter until the logo is there.
+ * Decorative: the fraction's name is always written next to it, so TalkBack doesn't read it twice.
+ */
 @Composable
 fun FractionBadge(f: Fraction, size: Dp = 40.dp) {
     val path = f.logoReversed.ifEmpty { f.logo }
     val bmp = rememberAsset(path)
     val name = f.name.get()
     Box(
-        Modifier.size(size).clip(CircleShape).background(hexColor(f.color)).semantics { contentDescription = name },
+        Modifier.size(size).clip(CircleShape).background(hexColor(f.color)).clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
         if (bmp != null) {

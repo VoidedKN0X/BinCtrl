@@ -4,6 +4,16 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.2 (2026-12-15)
+
+### Changed
+- The **bottom bar** sits lower, closer to the bottom edge, like the other Ctrl apps.
+
+### Fixed
+- **Back** tapped twice quickly could close the main screen too and leave an empty screen.
+- **Large text:** the bottom bar's tabs always fit (the selected tab's name shortens if it must), and empty screens' buttons no longer hide behind the bar.
+- **TalkBack** no longer reads each fraction's name twice (its badge and its name).
+
 ## v0.1.1 (2026-12-15)
 
 ### Fixed
