@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.data.guide.Guide
@@ -149,7 +150,7 @@ private fun Results(d: AddressData, q: String) {
                             if (warn) context.getString(R.string.not_here, h.snippet) else h.snippet,
                             style = MaterialTheme.typography.bodySmall,
                             color = if (warn) CtrlColors.Warning else CtrlColors.Muted,
-                            maxLines = 3,
+                            maxLines = 3, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

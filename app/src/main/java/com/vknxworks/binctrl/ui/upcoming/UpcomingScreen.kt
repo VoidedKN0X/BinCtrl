@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.data.guide.Guide
@@ -214,7 +215,7 @@ fun CollectionRow(d: AddressData, c: Collection, onEvent: (Event) -> Unit) {
         GroupItem(onClick = { onEvent(e) }, leading = { IconTile(Icons.Outlined.Info, CtrlColors.AccentText, com.vknxworks.binctrl.ui.theme.PulseColors.Tile) }) {
             Text(e.title.get(), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text)
             val intro = e.introduction.get()
-            if (intro.isNotEmpty()) Text(Guide.plain(intro), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 2)
+            if (intro.isNotEmpty()) Text(Guide.plain(intro), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         return
     }

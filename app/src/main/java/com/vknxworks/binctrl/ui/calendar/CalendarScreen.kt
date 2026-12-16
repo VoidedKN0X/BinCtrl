@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.binctrl.R
@@ -167,7 +168,7 @@ private fun Month(d: AddressData, m: LocalDate, sel: LocalDate, today: LocalDate
     ) {
         Row(Modifier.fillMaxWidth()) {
             for (dow in DayOfWeek.entries) {
-                Text(Format.weekdayShort(context, dow), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+                Text(Format.weekdayShort(context, dow), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.labelMedium.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.labelMedium.fontSize, stepSize = 1.sp))
             }
         }
         Spacer(Modifier.height(6.dp))
