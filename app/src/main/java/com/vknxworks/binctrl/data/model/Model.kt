@@ -54,6 +54,9 @@ data class Names(val map: Map<String, String> = emptyMap()) {
 
     fun isEmpty(): Boolean = get().isEmpty()
 
+    /** Every name starting with a capital (some organisations write "gft" next to "Restafval" and "PMD"). */
+    fun capitalised(): Names = Names(map.mapValues { (_, v) -> v.replaceFirstChar { c -> if (c.isLowerCase()) c.titlecase() else c.toString() } })
+
     companion object {
         fun from(v: JsonElement?): Names {
             v.obj?.let { o -> return Names(o.mapNotNull { (k, x) -> x.str?.let { k to it } }.toMap()) }
@@ -110,7 +113,7 @@ data class Fraction(
             }
             return Fraction(
                 id = id,
-                name = Names.from(v["name"]),
+                name = Names.from(v["name"]).capitalised(),
                 color = validHex(color) ?: GREY,
                 accent = validHex(s("colors", "accent")).orEmpty(),
                 textColor = validHex(s("colors", "text")).orEmpty(),

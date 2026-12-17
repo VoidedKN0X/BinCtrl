@@ -200,7 +200,8 @@ fun AddressHeader(shown: Shown) {
 
 /** "Just now" → "just now" in the middle of a sentence (not "VAT" style words). */
 fun String.lowercaseFirst(): String =
-    if (length > 1 && this[0].isUpperCase() && this[1].isLowerCase()) this[0].lowercase() + substring(1) else this
+    // "À l'instant" too: anything but an abbreviation ("PMD").
+    if (length > 1 && this[0].isUpperCase() && !this[1].isUpperCase()) this[0].lowercase() + substring(1) else this
 
 /** The address switcher: every address, then "Manage addresses". */
 @Composable
