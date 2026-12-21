@@ -55,16 +55,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 
 If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X/BinCtrl` in Obtainium by hand.
 
-## Getting started
-
-- **Add your address:** BinCtrl asks for it the first time. Type your postcode (or your municipality), pick it, type a few letters of your street, pick it, then your house number. Give it a name if you like.
-- **Switch addresses:** tap the address at the top of any tab. **Manage addresses** renames, reorders and removes them, and turns reminders on or off for each.
-- **Reminders:** tap your profile picture, then **Settings**, and turn on **The evening before** and/or **The morning of**. Android asks once whether BinCtrl may show notifications. **Send a test reminder** shows what they look like.
-- **Sorting guide:** type what you want to throw away in the search box on the Sorting tab.
-- **Your calendar app:** Calendar tab, at the bottom: **Add to calendar**.
-
-Settings, Addresses and About are behind your profile picture at the top right of every tab.
-
 ## Is it safe to install?
 
 - **Open source.** All of BinCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -98,6 +88,16 @@ No location, contacts, calendar, storage or exact-alarm permission. BinCtrl does
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+- **Add your address:** BinCtrl asks for it the first time. Type your postcode (or your municipality), pick it, type a few letters of your street, pick it, then your house number. Give it a name if you like.
+- **Switch addresses:** tap the address at the top of any tab. **Manage addresses** renames, reorders and removes them, and turns reminders on or off for each.
+- **Reminders:** tap your profile picture, then **Settings**, and turn on **The evening before** and/or **The morning of**. Android asks once whether BinCtrl may show notifications. **Send a test reminder** shows what they look like.
+- **Sorting guide:** type what you want to throw away in the search box on the Sorting tab.
+- **Your calendar app:** Calendar tab, at the bottom: **Add to calendar**.
+
+Settings, Addresses and About are behind your profile picture at the top right of every tab.
+
 ## App lock
 
 Turn it on under **Settings > Privacy and security > App lock** (tap your profile picture at the top right, then **Settings**). It's off until you turn it on.
@@ -125,6 +125,10 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 BinCtrl is not made or endorsed by Fost Plus or any waste company. Collection calendars, fractions, logos, the sorting guide, recycling parks and collection points come from [Recycle!](https://www.recycleapp.be/) and the waste companies that publish through it.
 
 Finding a postcode by a town's name uses a list of Belgian postcodes and place names built into BinCtrl, made from the postal code data of [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), with the other languages' names of larger towns added (`app/src/main/resources/com/vknxworks/binctrl/places-be.tsv`, made by BinCtrl for Linux's `scripts/make-places.py`). The search happens on the phone; only the postcodes found are sent to Recycle!.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/BinCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## What BinCtrl can't do on Android
 
