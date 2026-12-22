@@ -120,6 +120,53 @@ object Guide {
         return node
     }
 
+    /**
+     * Where opening a level leads: levels with a single entry are skipped ("Batteries" holds nothing but another
+     * "Batteries"), so the first page always offers a choice or is the entry itself. [path] is the level's own path.
+     */
+    fun landing(nodes: List<GuideNode>, path: String = ""): String {
+        var list = nodes
+        var at = path
+        while (list.size == 1) {
+            at = if (at.isEmpty()) "0" else "$at/0"
+            list = list[0].children
+        }
+        return at
+    }
+
+    /** A fraction in the list, with its place in the guide and, when another has the same name, what sets it apart. */
+    data class Entry(val index: Int, val fraction: GuideFraction, val apart: String?)
+
+    /**
+     * The fractions to show. Recycle! can list a fraction twice under one name: with the same rules only the first is
+     * kept; with other rules both are, each with the line that tells them apart.
+     */
+    fun entries(guide: List<GuideFraction>): List<Entry> {
+        val out = mutableListOf<Entry>()
+        for ((_, same) in guide.withIndex().groupBy { fold(it.value.fraction.name.get().trim()) }) {
+            val kept = same.distinctBy { rules(it.value.nodes) }
+            val names = kept.map { (_, gf) -> lines(gf) }
+            kept.forEachIndexed { k, (i, gf) ->
+                val others = names.filterIndexed { j, _ -> j != k }.flatten().toSet()
+                out += Entry(i, gf, if (kept.size == 1) null else names[k].firstOrNull { it !in others })
+            }
+        }
+        return out.sortedBy { it.index }
+    }
+
+    /** What the entries say, without the pictures. */
+    private fun rules(nodes: List<GuideNode>): String =
+        leaves(nodes).joinToString("\u0000") { p -> p.joinToString("/") { nodeTitle(it) } + "\u0001" + p.last().let { plain(it.includes.get()) + "\u0001" + plain(it.excludes.get()) + "\u0001" + plain(it.information.get()) } }
+
+    /** The lines that may tell a fraction from another with its name: its entries' names first, then their rules. */
+    private fun lines(gf: GuideFraction): List<String> {
+        val name = gf.fraction.name.get()
+        val all = leaves(gf.nodes)
+        val titles = all.flatMap { p -> p.flatMap { listOf(it.title.get(), it.subtitle.get()) } }
+        val texts = all.flatMap { p -> p.last().let { listOf(it.information, it.includes) } }.flatMap { plain(it.get()).lines() }
+        return (titles + texts).map { it.trim().removePrefix("• ") }.filter { it.isNotEmpty() && it != name && it != "/" && it != "-" }.distinct()
+    }
+
     /** How many entries with rules a fraction has. */
     fun countLeaves(g: GuideFraction): Int = leaves(g.nodes).count { it.last().hasRules }
 
@@ -143,7 +190,7 @@ object Guide {
         val q = fold(query.trim())
         val yes = mutableListOf<Hit>()
         val no = mutableListOf<Hit>()
-        d.guide.forEachIndexed { fi, gf ->
+        for ((fi, gf) in entries(d.guide)) {
             for ((indices, path) in leafPaths(gf.nodes)) {
                 val leaf = path.last()
                 val names = path.joinToString("") { "${it.title.get()} ${it.subtitle.get()} " } + gf.fraction.name.get()

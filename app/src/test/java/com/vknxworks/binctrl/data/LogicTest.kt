@@ -204,4 +204,30 @@ class LogicTest {
         assertTrue(store.isStale(fresh.copy(until = "2027-01-10"), 1000, today))
         assertTrue(store.isStale(null, 0, today))
     }
+
+    @Test fun aLevelWithOneEntryIsSkipped() {
+        val leaf = GuideNode(title = names("Batterijen < 3 kg"), includes = names("AA"))
+        val two = GuideNode(title = names("Batterijen"), children = listOf(leaf, leaf.copy(title = names("Batterijen ≥ 3 kg"))))
+        assertEquals("0", Guide.landing(listOf(two)))
+        assertEquals("0/0", Guide.landing(listOf(GuideNode(title = names("Batterijen"), children = listOf(leaf)))))
+        assertEquals("", Guide.landing(listOf(leaf, leaf)))
+        assertEquals("1/0", Guide.landing(listOf(leaf), "1"))
+    }
+
+    @Test fun aFractionListedTwice() {
+        fun bulky(id: String, title: String, inc: String) = GuideFraction(Fraction(id = id, name = names("Grofvuil")), listOf(GuideNode(title = names(title), includes = names(inc))))
+        val glass = GuideFraction(Fraction(id = "g", name = names("Glas")), listOf(GuideNode(title = names("Glas"), includes = names("Flessen"))))
+        // The same rules under another id and logo: once.
+        val same = Guide.entries(listOf(bulky("a", "Grofvuil", "Zetels"), glass, bulky("b", "Grofvuil", "Zetels")))
+        assertEquals(listOf(0, 1), same.map { it.index })
+        assertTrue(same.all { it.apart == null })
+        // Other rules: both, each with what sets it apart.
+        val both = Guide.entries(listOf(bulky("a", "Grofvuil", "Zetels"), bulky("b", "Grofvuil op afroep", "Zetels"), glass))
+        assertEquals(listOf(0, 1, 2), both.map { it.index })
+        assertEquals("Grofvuil op afroep", both[1].apart)
+        assertNull(both[2].apart)
+        // The search finds a doubled fraction once.
+        val d = AddressData(guide = listOf(bulky("a", "Grofvuil", "Zetels"), bulky("b", "Grofvuil", "Zetels")))
+        assertEquals(1, Guide.search(d, "zetels").first.size)
+    }
 }

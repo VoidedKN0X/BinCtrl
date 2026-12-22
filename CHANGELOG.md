@@ -4,6 +4,18 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.6 (2026-12-23)
+
+Checked with unit tests, among them recorded answers of the Recycle! service. On a phone only the start, the tab bar and the pages without an address were looked at; Sorting with live data was not.
+
+### Fixed
+- **Sorting: "Batteries" opens its kinds at once.** Recycle! wraps some fractions in a level with a single entry of the same name; such levels are now skipped.
+- **A fraction Recycle! lists twice under one name** ("Bulky waste" in some towns) shows once when both say the same. When they differ both stay, each with a line that says how.
+
+### Changed
+- **The blur behind the tab bar costs far less.** The bar draws its own copy of what is behind it, only when that changes. It looks the same.
+- **Switches in Settings** have the same icon tile as the other rows.
+
 ## v0.1.5 (2026-12-18)
 
 ### Fixed

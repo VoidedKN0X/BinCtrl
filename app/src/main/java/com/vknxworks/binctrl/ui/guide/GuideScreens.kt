@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.data.guide.Guide
 import com.vknxworks.binctrl.data.model.AddressData
 import com.vknxworks.binctrl.data.model.Fraction
+import com.vknxworks.binctrl.data.model.GuideFraction
 import com.vknxworks.binctrl.data.model.GuideNode
 import com.vknxworks.binctrl.ui.common.AddressHeader
 import com.vknxworks.binctrl.ui.common.FractionBadge
@@ -110,7 +112,7 @@ fun GuideScreen() {
 private fun Fractions(d: AddressData) {
     val nav = LocalNavigator.current
     Group(stringResource(R.string.fractions), footer = stringResource(R.string.fractions_footer)) {
-        d.guide.forEachIndexed { i, gf ->
+        for ((i, gf, apart) in remember(d.guide) { Guide.entries(d.guide) }) {
             GroupItem(
                 onClick = { openFraction(nav, d, i) },
                 leading = { FractionBadge(gf.fraction) },
@@ -118,16 +120,24 @@ private fun Fractions(d: AddressData) {
             ) {
                 Text(gf.fraction.name.get(), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text)
                 val n = Guide.countLeaves(gf)
-                if (n > 1) Text(LocalContext.current.resources.getQuantityString(R.plurals.kinds, n, n), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
+                if (apart != null) Text(apart, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                else if (n > 1) Text(LocalContext.current.resources.getQuantityString(R.plurals.kinds, n, n), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
             }
         }
     }
 }
 
-/** A fraction with a single entry opens that entry straight away. */
+/** Opens a fraction at its first choice; one with a single entry opens that entry straight away. */
 private fun openFraction(nav: com.vknxworks.binctrl.ui.nav.Navigator, d: AddressData, i: Int) {
     val gf = d.guide.getOrNull(i) ?: return
-    if (gf.nodes.size == 1 && gf.nodes[0].children.isEmpty()) nav.navigate(GuideEntryRoute(i, "0")) else nav.navigate(GuideListRoute(i))
+    openLevel(nav, gf, i, "")
+}
+
+/** Opens the level at [path] of fraction [i], past levels that hold a single entry. */
+private fun openLevel(nav: com.vknxworks.binctrl.ui.nav.Navigator, gf: GuideFraction, i: Int, path: String) {
+    val nodes = if (path.isEmpty()) gf.nodes else Guide.nodeAt(gf.nodes, path)?.children.orEmpty()
+    val to = Guide.landing(nodes, path)
+    if (to.isNotEmpty() && Guide.nodeAt(gf.nodes, to)?.children.isNullOrEmpty()) nav.navigate(GuideEntryRoute(i, to)) else nav.navigate(GuideListRoute(i, to))
 }
 
 @Composable
@@ -181,7 +191,7 @@ fun GuideListScreen(r: GuideListRoute) {
                     val sub = n.subtitle.get().takeIf { it != Guide.nodeTitle(n) }
                     val path = if (r.path.isEmpty()) "$i" else "${r.path}/$i"
                     GroupRow(Guide.nodeTitle(n), sub, showChevron = true, onClick = {
-                        if (n.children.isEmpty()) nav.navigate(GuideEntryRoute(r.fraction, path)) else nav.navigate(GuideListRoute(r.fraction, path))
+                        openLevel(nav, gf, r.fraction, path)
                     })
                 }
             }
