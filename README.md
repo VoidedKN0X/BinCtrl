@@ -16,7 +16,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks. It's the Android versi
 <img src=".github/assets/screenshots/1-upcoming.png" width="200" alt="Upcoming">
 <img src=".github/assets/screenshots/2-calendar.png" width="200" alt="Calendar">
 <img src=".github/assets/screenshots/3-sorting.png" width="200" alt="Sorting">
-<img src=".github/assets/screenshots/4-parks.png" width="200" alt="Parks">
+<img src=".github/assets/screenshots/4-recycling-parks.png" width="200" alt="Recycling parks">
 </p>
 
 ## Features
