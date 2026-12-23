@@ -4,6 +4,14 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.8 (2026-12-23)
+
+Checked before this release was published, with unit tests and with test builds on a Samsung Galaxy S9 with a made-up address and calendar: updating from 0.1.7 with the app lock on keeps the address, Sorting in four languages, light and dark and up to the largest text size, the search, "This month" and "Remind me about", each with made-up doubles. Not tried: live data from the Recycle! service.
+
+### Fixed
+- **Two rows with the same name, such as "Bulky waste", now say what sets them apart.** Recycle! can have two kinds with different names in Dutch ("Grofvuil" and "Grofvuil op aanvraag") that get the same name in another language, so Sorting could show what looked like the same row twice. Each now has a second line, and so do the search results in Sorting, "Remind me about" in Settings and "This month" in Calendar.
+- When two kinds with the same name say the same, or one of them says nothing at all, Sorting shows only one. "Remind me about" has one switch for two kinds that nothing sets apart.
+
 ## v0.1.7 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9 and a made-up address and calendar: updating from 0.1.6 with the app lock on keeps the address, and going back to the top on Upcoming, Calendar and Sorting. Not tried: going to the top on Parks (the same code), and live data from the Recycle! service.

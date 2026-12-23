@@ -114,7 +114,7 @@ fun GuideScreen() {
 private fun Fractions(d: AddressData) {
     val nav = LocalNavigator.current
     Group(stringResource(R.string.fractions), footer = stringResource(R.string.fractions_footer)) {
-        for ((i, gf, apart) in remember(d.guide) { Guide.entries(d.guide) }) {
+        for ((i, gf, apart, not) in remember(d.guide) { Guide.entries(d.guide) }) {
             GroupItem(
                 onClick = { openFraction(nav, d, i) },
                 leading = { FractionBadge(gf.fraction) },
@@ -122,7 +122,7 @@ private fun Fractions(d: AddressData) {
             ) {
                 Text(gf.fraction.name.get(), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text)
                 val n = Guide.countLeaves(gf)
-                if (apart != null) Text(apart, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (apart != null) Text(if (not) stringResource(R.string.not_here, apart) else apart, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 else if (n > 1) Text(LocalContext.current.resources.getQuantityString(R.plurals.kinds, n, n), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
             }
         }

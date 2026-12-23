@@ -94,6 +94,8 @@ data class Fraction(
     /** The logo (asset path, "public/…png"), the regular one and the one for dark fills. */
     val logo: String = "",
     val logoReversed: String = "",
+    /** What the logo stands for ("Large household waste (request)"): often says more than the translated name. */
+    val logoName: Names = Names(),
 ) {
     companion object {
         fun from(v: JsonElement?): Fraction? {
@@ -119,6 +121,7 @@ data class Fraction(
                 textColor = validHex(s("colors", "text")).orEmpty(),
                 logo = logo("regular"),
                 logoReversed = logo("reversed"),
+                logoName = Names.from(v["logo"]["name"]),
             )
         }
     }

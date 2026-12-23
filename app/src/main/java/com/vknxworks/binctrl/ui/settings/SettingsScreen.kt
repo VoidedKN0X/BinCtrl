@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.container
 import com.vknxworks.binctrl.data.lock.LockVault
+import com.vknxworks.binctrl.data.guide.Guide
 import com.vknxworks.binctrl.data.settings.AppSettings
 import com.vknxworks.binctrl.data.settings.ClockFormat
 import com.vknxworks.binctrl.data.settings.LockTimeout
@@ -191,15 +192,20 @@ private fun FractionsGroup(p: AppSettings, set: ((AppSettings) -> AppSettings) -
     val c = LocalContext.current.container
     val all by c.addresses.all.collectAsStateWithLifecycle()
     val states by c.calendar.states.collectAsStateWithLifecycle()
-    val fractions = remember(all, states) { c.calendar.allFractions(all.list.map { it.id }) }
-    if (fractions.isEmpty()) return
+    val choices = remember(all, states) {
+        Guide.choices(c.calendar.allFractions(all.list.map { it.id })) { id ->
+            all.list.filter { a -> c.calendar.data(a.id)?.collections.orEmpty().any { it.fraction == id } }.joinToString(", ") { it.title }
+        }
+    }
+    if (choices.isEmpty()) return
     Group(stringResource(R.string.remind_me_about), footer = stringResource(R.string.remind_me_about_footer)) {
-        for (fr in fractions) {
-            val on = fr.id !in p.mutedFractions
+        for ((ids, fr, apart) in choices) {
+            val on = ids.any { it !in p.mutedFractions }
             GroupItem(onClick = {
-                set { s -> s.copy(mutedFractions = s.mutedFractions.filter { it != fr.id } + if (on) listOf(fr.id) else emptyList()) }
+                set { s -> s.copy(mutedFractions = s.mutedFractions.filter { it !in ids } + if (on) ids else emptyList()) }
             }, leading = { FractionBadge(fr, 32.dp) }, trailing = { CtrlSwitch(on, onCheckedChange = null) }) {
                 Text(fr.name.get(), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = CtrlColors.Text)
+                if (apart != null) Text(apart, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
             }
         }
         GroupSwitch(stringResource(R.string.events), stringResource(R.string.remind_events_sub), p.remindEvents, Icons.Outlined.Event) { on -> set { it.copy(remindEvents = on) } }

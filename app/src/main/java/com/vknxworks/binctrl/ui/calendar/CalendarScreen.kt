@@ -62,6 +62,7 @@ import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.container
 import com.vknxworks.binctrl.data.Ics
 import com.vknxworks.binctrl.data.addresses.Address
+import com.vknxworks.binctrl.data.guide.Guide
 import com.vknxworks.binctrl.data.model.AddressData
 import com.vknxworks.binctrl.data.model.Event
 import com.vknxworks.binctrl.data.model.parseDay
@@ -247,13 +248,12 @@ private fun Month(d: AddressData, m: LocalDate, sel: LocalDate, today: LocalDate
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                for (id in seen) {
-                    val fr = d.fraction(id) ?: continue
-                    val n = d.collections.count { it.fraction == id && !it.isCancelled && it.day?.withDayOfMonth(1) == m }
+                for ((ids, fr, apart) in Guide.choices(seen.mapNotNull { d.fraction(it) }) { "" }) {
+                    val n = d.collections.count { it.fraction in ids && !it.isCancelled && it.day?.withDayOfMonth(1) == m }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FractionBadge(fr, 24.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text("${fr.name.get()} ($n)", style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${listOfNotNull(fr.name.get(), apart).joinToString(" · ")} ($n)", style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

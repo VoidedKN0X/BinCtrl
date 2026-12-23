@@ -230,4 +230,38 @@ class LogicTest {
         val d = AddressData(guide = listOf(bulky("a", "Grofvuil", "Zetels"), bulky("b", "Grofvuil", "Zetels")))
         assertEquals(1, Guide.search(d, "zetels").first.size)
     }
+
+    private fun big(id: String, name: Map<String, String>, inc: String, exc: String = "", logo: String = "") =
+        GuideFraction(Fraction(id = id, name = Names(name), logoName = if (logo.isEmpty()) Names() else names(logo)), listOf(GuideNode(title = names("Grofvuil"), includes = names(inc), excludes = names(exc))))
+
+    /** The reported case: two fractions whose translated names are the same, so both rows read "Bulky waste". */
+    @Test fun aNameTheTranslationMadeTheSame() {
+        val a = big("a", mapOf("nl" to "Grof vuil", "en" to "Bulky waste"), "Zetels")
+        val b = big("b", mapOf("nl" to "Grof vuil op aanvraag", "en" to "Bulky waste"), "Zetels, kasten")
+        val en = listOf(a, b).map { it.copy(fraction = it.fraction.copy(name = Names(mapOf("nl" to "Bulky waste", "fr" to it.fraction.name.getIn("nl"))))) }
+        assertEquals(listOf("Grof vuil", "Grof vuil op aanvraag"), Guide.entries(en).map { it.apart })
+        // The logo's name goes first, and one that only repeats the name adds nothing.
+        val logos = listOf(big("a", mapOf("nl" to "Bulky waste"), "Zetels", logo = "Bulky waste"), big("b", mapOf("nl" to "Bulky waste"), "Kasten", logo = "Bulky waste (request)"))
+        assertEquals(listOf(null, "Bulky waste (request)"), Guide.entries(logos).map { it.apart })
+        assertEquals(listOf("Bulky waste › Bulky waste (request) › Grofvuil"), Guide.search(AddressData(guide = logos), "kasten").first.map { it.line() })
+    }
+
+    @Test fun doublesNeverLookTheSame() {
+        val name = mapOf("nl" to "Grofvuil")
+        // Only what doesn't go in differs: that line tells them apart.
+        assertEquals(listOf("Matrassen", "Banden"), Guide.entries(listOf(big("a", name, "Zetels", "Matrassen"), big("b", name, "Zetels", "Banden"))).map { e -> e.apart.takeIf { e.not } })
+        // Without any rules next to one that has them, and with a difference nobody can see: once.
+        val empty = GuideFraction(Fraction(id = "e", name = Names(name)), emptyList())
+        assertEquals(listOf(1), Guide.entries(listOf(empty, big("b", name, "Zetels"))).map { it.index })
+        assertEquals(1, Guide.entries(listOf(big("a", name, "Zetels\nKasten"), big("b", name, "Kasten\nZetels"))).size)
+    }
+
+    @Test fun remindersAboutDoubles() {
+        fun f(id: String, nl: String, logo: String = "") = Fraction(id = id, name = names(nl), logoName = if (logo.isEmpty()) Names() else names(logo))
+        val homes = mapOf("a" to "Home", "b" to "Work", "c" to "Home", "d" to "Home")
+        fun of(vararg l: Fraction) = Guide.choices(l.toList()) { homes[it].orEmpty() }.map { it.ids to it.apart }
+        assertEquals(listOf(listOf("a") to "Zak", listOf("b") to "Bak", listOf("c") to null), of(f("a", "Restafval", "Zak"), f("b", "Restafval", "Bak"), f("c", "PMD")))
+        assertEquals(listOf(listOf("a") to "Home", listOf("b") to "Work"), of(f("a", "Restafval"), f("b", "Restafval")))
+        assertEquals(listOf(listOf("c", "d") to null), of(f("c", "Grofvuil"), f("d", "Grofvuil")))
+    }
 }
