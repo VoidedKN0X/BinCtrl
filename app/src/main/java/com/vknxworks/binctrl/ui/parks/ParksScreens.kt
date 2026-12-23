@@ -60,6 +60,7 @@ import com.vknxworks.binctrl.ui.common.IconTile
 import com.vknxworks.binctrl.ui.common.NoData
 import com.vknxworks.binctrl.ui.common.openMap
 import com.vknxworks.binctrl.ui.common.openUrl
+import com.vknxworks.binctrl.ui.common.rememberOnScreen
 import com.vknxworks.binctrl.ui.common.rememberShown
 import com.vknxworks.binctrl.ui.common.rememberToday
 import com.vknxworks.binctrl.ui.components.CtrlButton
@@ -72,9 +73,11 @@ import com.vknxworks.binctrl.ui.components.ScreenTopBar
 import com.vknxworks.binctrl.ui.components.bottomClearance
 import com.vknxworks.binctrl.ui.nav.LocalNavigator
 import com.vknxworks.binctrl.ui.nav.ParkRoute
+import com.vknxworks.binctrl.ui.nav.ParksRoute
 import com.vknxworks.binctrl.ui.nav.PointRoute
 import com.vknxworks.binctrl.ui.nav.PointsRoute
 import com.vknxworks.binctrl.ui.nav.UiState
+import com.vknxworks.binctrl.ui.nav.rememberTabScrollState
 import com.vknxworks.binctrl.ui.theme.CtrlColors
 import com.vknxworks.binctrl.ui.theme.Gutter
 import com.vknxworks.binctrl.ui.theme.PulseColors
@@ -102,9 +105,11 @@ fun statusText(context: Context, s: ParkStatus, today: LocalDate, clock: ClockFo
 /** The time now in minutes after midnight, moving on every minute. */
 @Composable
 private fun rememberNowMinutes(): Int {
+    val onScreen = rememberOnScreen()
     val m by produceState(LocalTime.now().let { it.hour * 60 + it.minute }) {
         while (true) {
             delay(30_000)
+            onScreen()
             value = LocalTime.now().let { it.hour * 60 + it.minute }
         }
     }
@@ -126,7 +131,7 @@ fun ParksScreen() {
         Column(Modifier.statusBarsPadding()) { AddressHeader(shown) }
         if (NoData(shown)) return@Column
         val d = shown.data ?: return@Column
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(ParksRoute))) {
             Group(stringResource(R.string.recycling_parks)) {
                 if (d.parks.isEmpty()) GroupRow(stringResource(R.string.no_parks), stringResource(R.string.no_parks_body), Icons.Outlined.Info)
                 d.parks.forEachIndexed { i, p ->

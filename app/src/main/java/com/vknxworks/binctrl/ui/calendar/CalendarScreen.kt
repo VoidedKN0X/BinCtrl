@@ -80,7 +80,9 @@ import com.vknxworks.binctrl.ui.components.Group
 import com.vknxworks.binctrl.ui.components.GroupRow
 import com.vknxworks.binctrl.ui.components.bottomClearance
 import com.vknxworks.binctrl.ui.lock.AppLock
+import com.vknxworks.binctrl.ui.nav.CalendarRoute
 import com.vknxworks.binctrl.ui.nav.UiState
+import com.vknxworks.binctrl.ui.nav.rememberTabScrollState
 import com.vknxworks.binctrl.ui.theme.CtrlColors
 import com.vknxworks.binctrl.ui.theme.Gutter
 import com.vknxworks.binctrl.ui.upcoming.CollectionRow
@@ -118,7 +120,7 @@ fun CalendarScreen() {
         if (NoData(shown)) return@Column
         val d = shown.data ?: return@Column
         val a = shown.address ?: return@Column
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(CalendarRoute))) {
             Month(
                 d, LocalDate.parse(month), LocalDate.parse(selected), today, shown.settings.showEvents,
                 onMonth = { m, s -> month = m.toString(); selected = s.toString() },

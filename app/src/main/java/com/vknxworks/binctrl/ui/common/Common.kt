@@ -86,9 +86,11 @@ fun hexColor(hex: String): Color = runCatching { Color(android.graphics.Color.pa
 /** Today, checked again every few minutes so screens move on at midnight. */
 @Composable
 fun rememberToday(): LocalDate {
+    val onScreen = rememberOnScreen()
     val today by produceState(LocalDate.now()) {
         while (true) {
             delay(60_000)
+            onScreen()
             if (value != LocalDate.now()) value = LocalDate.now()
         }
     }
@@ -111,12 +113,14 @@ fun rememberShown(): Shown {
     val states by c.calendar.states.collectAsStateWithLifecycle()
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val a = all.current
+    val onScreen = rememberOnScreen()
     LaunchedEffect(a?.id, a?.houseNumber) {
         if (a == null) return@LaunchedEffect
         c.calendar.load(a.id)
         while (true) {
             c.calendar.refresh(a, force = false)
             delay(600_000)
+            onScreen()
         }
     }
     return Shown(a, a?.let { states[it.id] } ?: CalendarState(), settings)
@@ -133,9 +137,11 @@ fun AddressHeader(shown: Shown) {
     val nav = LocalNavigator.current
     var picking by remember { mutableStateOf(false) }
     // "Updated 5 min ago" moves on.
+    val onScreen = rememberOnScreen()
     val tick by produceState(0) {
         while (true) {
             delay(60_000)
+            onScreen()
             value++
         }
     }

@@ -4,6 +4,16 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.7 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9 and a made-up address and calendar: updating from 0.1.6 with the app lock on keeps the address, and going back to the top on Upcoming, Calendar and Sorting. Not tried: going to the top on Parks (the same code), and live data from the Recycle! service.
+
+### Fixed
+- **Tap the tab you're on to go back to the top** of its page, in the bar at the bottom and in the side rail in landscape. Until now that did nothing.
+
+### Behind the scenes
+- The clocks behind "today", "updated … ago" and the parks' opening hours wait while the app isn't on screen. No difference in battery use was measured.
+
 ## v0.1.6 (2026-12-23)
 
 Checked with unit tests, among them recorded answers of the Recycle! service. On a phone only the start, the tab bar and the pages without an address were looked at; Sorting with live data was not.

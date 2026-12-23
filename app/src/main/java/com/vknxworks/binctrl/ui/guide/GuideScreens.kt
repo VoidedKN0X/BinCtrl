@@ -68,7 +68,9 @@ import com.vknxworks.binctrl.ui.components.ScreenTopBar
 import com.vknxworks.binctrl.ui.components.bottomClearance
 import com.vknxworks.binctrl.ui.nav.GuideEntryRoute
 import com.vknxworks.binctrl.ui.nav.GuideListRoute
+import com.vknxworks.binctrl.ui.nav.GuideRoute
 import com.vknxworks.binctrl.ui.nav.LocalNavigator
+import com.vknxworks.binctrl.ui.nav.rememberTabScrollState
 import com.vknxworks.binctrl.ui.theme.CtrlColors
 import com.vknxworks.binctrl.ui.theme.Gutter
 
@@ -100,7 +102,7 @@ fun GuideScreen() {
             keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
             modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp),
         )
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(GuideRoute))) {
             val q = Guide.fold(query.trim())
             if (q.length >= 2) Results(d, q) else Fractions(d)
             Spacer(Modifier.bottomClearance())

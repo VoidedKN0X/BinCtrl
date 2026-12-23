@@ -66,6 +66,8 @@ import com.vknxworks.binctrl.ui.components.bottomClearance
 import com.vknxworks.binctrl.ui.nav.CalendarRoute
 import com.vknxworks.binctrl.ui.nav.LocalNavigator
 import com.vknxworks.binctrl.ui.nav.UiState
+import com.vknxworks.binctrl.ui.nav.UpcomingRoute
+import com.vknxworks.binctrl.ui.nav.rememberTabScrollState
 import com.vknxworks.binctrl.ui.theme.CtrlColors
 import com.vknxworks.binctrl.ui.theme.Gutter
 import java.time.LocalDate
@@ -82,7 +84,7 @@ fun UpcomingScreen() {
         Column(Modifier.statusBarsPadding()) { AddressHeader(shown) }
         if (NoData(shown)) return@Column
         val d = shown.data ?: return@Column
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberTabScrollState(UpcomingRoute))) {
             Upcoming(d, shown.settings, today)
             Spacer(Modifier.bottomClearance())
         }
