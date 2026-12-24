@@ -146,9 +146,12 @@ private fun MainScaffold() {
     // Reminders and launcher shortcuts open where they point (after the app lock, which wraps all of this).
     val opening by OpenRequests.pending.collectAsStateWithLifecycle()
     val loaded by c.addresses.loaded.collectAsStateWithLifecycle()
-    LaunchedEffect(opening, loaded) {
+    val shut by c.addresses.unreadable.collectAsStateWithLifecycle()
+    LaunchedEffect(opening, loaded, shut) {
         val target = opening ?: return@LaunchedEffect
         if (!loaded) return@LaunchedEffect
+        // Nothing can be added or picked while your addresses can't be opened: the page says why, and this waits.
+        if (shut && (target == "add-address" || target.startsWith("day/"))) return@LaunchedEffect
         OpenRequests.pending.value = null
         val parts = target.split('/')
         when (parts[0]) {
@@ -165,14 +168,16 @@ private fun MainScaffold() {
     }
     // No address yet: straight to adding one (once per start).
     val all by c.addresses.all.collectAsStateWithLifecycle()
-    LaunchedEffect(loaded) {
-        if (loaded && all.list.isEmpty() && !UiState.askedFirstAddress) {
+    LaunchedEffect(loaded, shut) {
+        if (loaded && !shut && all.list.isEmpty() && !UiState.askedFirstAddress) {
             UiState.askedFirstAddress = true
             navigator.navigate(AddZipcodeRoute)
         }
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
+        // One navigation host for both layouts: turning the phone keeps the page you were on and what you typed.
+        val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp) {
                 // Tablets and unfolded foldables: a side rail.
@@ -201,10 +206,10 @@ private fun MainScaffold() {
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
             } else {
-                PhoneLayout(navController, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
+                PhoneLayout(host, showTabs = selectedIndex >= 0, selectedIndex = selectedIndex, onSelect = ::selectTab)
             }
             PulseStatusBar(LocalCtrlColors.current.isDark)
         }
@@ -216,12 +221,12 @@ private fun MainScaffold() {
  * the navigation bar). The bar shows on the main tabs; pushed screens get the full height.
  */
 @Composable
-private fun PhoneLayout(navController: NavHostController, showTabs: Boolean, selectedIndex: Int, onSelect: (Int) -> Unit) {
+private fun PhoneLayout(host: @Composable () -> Unit, showTabs: Boolean, selectedIndex: Int, onSelect: (Int) -> Unit) {
     val density = LocalDensity.current
     var overlayHeight by remember { mutableStateOf(0.dp) }
     CompositionLocalProvider(LocalBottomClearance provides if (showTabs) overlayHeight else 0.dp) {
         Box(Modifier.fillMaxSize()) {
-            AppNavHost(navController)
+            host()
             AnimatedVisibility(
                 visible = showTabs,
                 enter = fadeIn() + slideInVertically { it / 2 },

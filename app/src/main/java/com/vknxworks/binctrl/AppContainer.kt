@@ -42,7 +42,9 @@ class AppContainer(val context: Context) {
     val api = RecycleApi("BinCtrl/${BuildConfig.VERSION_NAME} (Android waste calendar)")
 
     /** Your addresses. Every change puts the reminders' alarms in line. */
-    val addresses = AddressStore(context.filesDir, dataKeys, appScope)
+    val addresses = AddressStore(context.filesDir, dataKeys, appScope, onNotSaved = {
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, R.string.not_saved, android.widget.Toast.LENGTH_LONG).show() }
+    })
 
     /** Each address's calendar, guide, parks and waste company. */
     val calendar = CalendarStore(File(context.noBackupFilesDir, "calendars"), dataKeys, api, appScope)
@@ -57,10 +59,16 @@ class AppContainer(val context: Context) {
         AppLock.onLocked = { onLocked() }
         // The alarms follow the settings and the addresses (once both have been read).
         appScope.launch {
-            combine(settings.settings, settings.loaded, addresses.all, addresses.loaded) { s, a, list, b -> if (a && b) s to list else null }
+            // While the addresses can't be opened the alarms stay as they are: they say so, and go on once it works.
+            combine(settings.settings, settings.loaded, addresses.all, addresses.loaded, addresses.unreadable) { s, a, list, b, shut -> if (a && b && !shut) s to list else null }
                 .filter { it != null }
                 .distinctUntilChanged()
-                .collect { pair -> pair?.let { (s, list) -> Reminders.schedule(context, s, list) } }
+                .collect { pair ->
+                    pair?.let { (s, list) ->
+                        Reminders.schedule(context, s, list)
+                        Reminders.readable(context)
+                    }
+                }
         }
     }
 
@@ -77,12 +85,19 @@ class AppContainer(val context: Context) {
     }
 
     /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays: nothing is encrypted with that key. The old lock stays until [pin] is saved, so cut off
+     * before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
+
+    /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so what the lock
      * protects (your addresses, their calendars and reminders) and every setting are deleted and the lock turned
      * off.
      */
     suspend fun forgetEverything() {
-        addresses.clear()
+        addresses.wipe()
         calendar.clearAll()
         withContext(Dispatchers.IO) { assets.clear() }
         Reminders.forget(context)

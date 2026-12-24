@@ -385,6 +385,8 @@ fun MessageView(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    secondLabel: String? = null,
+    onSecond: () -> Unit = {},
 ) {
     // Clear of the floating bottom bar, and scrolling when large text or a short window doesn't fit it all.
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize().bottomClearance(0.dp)) {
@@ -429,6 +431,7 @@ fun MessageView(
                 Spacer(Modifier.size(4.dp))
                 PillButton(actionLabel, onAction)
             }
+            if (secondLabel != null) androidx.compose.material3.TextButton(onClick = onSecond) { Text(secondLabel, color = CtrlColors.Muted) }
         }
     }
     }

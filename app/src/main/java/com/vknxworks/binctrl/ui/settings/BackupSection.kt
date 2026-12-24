@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.binctrl.BuildConfig
 import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.container
@@ -51,6 +52,8 @@ fun BackupGroup() {
     var pending by remember { mutableStateOf<SettingsExport?>(null) }
 
     fun toast(id: Int) = Toast.makeText(context, id, Toast.LENGTH_LONG).show()
+
+    val shut by c.addresses.unreadable.collectAsStateWithLifecycle()
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -92,13 +95,13 @@ fun BackupGroup() {
             stringResource(R.string.backup_save),
             stringResource(R.string.backup_save_sub),
             icon = Icons.Outlined.FileDownload,
-            onClick = { AppLock.expectReturn(); save.launch("binctrl-backup-${LocalDate.now()}.json") },
+            onClick = { if (shut) toast(R.string.backup_unreadable) else { AppLock.expectReturn(); save.launch("binctrl-backup-${LocalDate.now()}.json") } },
         )
         GroupRow(
             stringResource(R.string.backup_restore),
             stringResource(R.string.backup_restore_sub),
             icon = Icons.Outlined.FileUpload,
-            onClick = { AppLock.expectReturn(); open.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
+            onClick = { if (shut) toast(R.string.backup_unreadable) else { AppLock.expectReturn(); open.launch(arrayOf("application/json", "text/*", "application/octet-stream")) } },
         )
     }
 
@@ -120,6 +123,10 @@ fun BackupGroup() {
                     c.appScope.launch {
                         val removed = c.addresses.all.value.list.map { it.id }
                         val next = c.addresses.update { SettingsBackups.applyAddresses(it, b) }
+                        if (next == null) {
+                            withContext(Dispatchers.Main) { Toast.makeText(app, R.string.backup_unreadable, Toast.LENGTH_LONG).show() }
+                            return@launch
+                        }
                         removed.filter { id -> next.find(id) == null }.forEach { c.calendar.forget(it) }
                         c.settings.update { SettingsBackups.apply(b.settings, it) }
                         withContext(Dispatchers.Main) {

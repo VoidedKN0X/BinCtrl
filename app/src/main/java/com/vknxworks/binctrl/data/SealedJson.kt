@@ -2,63 +2,46 @@ package com.vknxworks.binctrl.data
 
 import com.vknxworks.binctrl.data.crypto.DataKeyStore
 import com.vknxworks.binctrl.data.crypto.SealedFile
+import com.vknxworks.binctrl.data.crypto.isCurrent
+import com.vknxworks.binctrl.data.crypto.openSealed
+import com.vknxworks.binctrl.data.crypto.sealNew
 import java.io.File
 
 /**
- * One file of personal data in BinCtrl's private storage, encrypted at rest with the app's data key
- * ([DataKeyStore], [SealedFile]). A sealed file that can't be opened (the key in the phone's secure storage is
- * gone, or the file is damaged) is never overwritten: it is moved aside as `<name>.unreadable` and a new one
- * starts. Call from a background thread; callers keep one writer per file.
+ * One file in BinCtrl's private storage that can be fetched again (an address's calendar), encrypted at rest with the
+ * app's data key and never written unencrypted. One that can't be opened stays until a new one takes its place. What
+ * exists nowhere else, your addresses, is kept by [com.vknxworks.binctrl.data.crypto.KeptFile] instead. Call from a
+ * background thread; callers keep one writer per file.
  */
 class SealedJson(private val file: File, private val keys: DataKeyStore) {
     private val tmp = File(file.parentFile, "${file.name}.tmp")
-    private val aside = File(file.parentFile, "${file.name}.unreadable")
 
-    /** Set when an unreadable file couldn't be moved aside: nothing is written over it. */
-    @Volatile private var blocked = false
-
-    /** The file's text, or null when there is none (or it can't be read). */
+    /** The file's text, or null when there is none (or it can't be read). One that isn't sealed yet is sealed. */
     @Synchronized
     fun read(): String? {
         if (!file.exists()) return null
         val bytes = runCatching { file.readBytes() }.getOrNull() ?: return null
-        if (!SealedFile.isSealed(bytes)) return String(bytes, Charsets.UTF_8)
-        val key = keys.get(create = false)
-        val plain = key?.let { runCatching { SealedFile.open(it, bytes) }.getOrNull() }
-        if (plain == null) {
-            val moved = runCatching {
-                val target = if (aside.exists()) File(file.parentFile, "${aside.name}.${System.currentTimeMillis()}") else aside
-                file.renameTo(target)
-            }.getOrDefault(false)
-            if (!moved) blocked = true
-            return null
-        }
-        return String(plain, Charsets.UTF_8)
+        val sealed = SealedFile.isSealed(bytes)
+        val plain = if (sealed) keys.openSealed(bytes) ?: return null else bytes
+        val text = String(plain, Charsets.UTF_8)
+        if (!sealed || !keys.isCurrent(bytes)) write(text)
+        return text
     }
 
-    /** Writes [text] sealed (or deletes the file for null). False when it couldn't. */
+    /** Writes [text] sealed. False when it couldn't: then the file is as it was. */
     @Synchronized
-    fun write(text: String?): Boolean {
-        if (blocked) return false
-        return runCatching {
-            if (text == null) {
-                file.delete()
-            } else {
-                file.parentFile?.mkdirs()
-                val plain = text.toByteArray(Charsets.UTF_8)
-                val sealed = keys.get(create = true)?.let { SealedFile.sealChecked(it, plain) }
-                SealedFile.writeAtomic(file, tmp, sealed ?: plain)
-            }
-            true
-        }.getOrDefault(false)
-    }
+    fun write(text: String): Boolean = runCatching {
+        val sealed = keys.sealNew(text.toByteArray(Charsets.UTF_8)) ?: return false
+        file.parentFile?.mkdirs()
+        SealedFile.writeAtomic(file, tmp, sealed)
+        true
+    }.getOrDefault(false)
 
-    /** Deletes the file and anything set aside, and writes again from now on. */
+    /** Deletes the file and any copy an earlier version set aside. */
     @Synchronized
     fun delete() {
         file.delete()
         tmp.delete()
-        file.parentFile?.listFiles()?.filter { it.name.startsWith(aside.name) }?.forEach { it.delete() }
-        blocked = false
+        file.parentFile?.listFiles()?.filter { it.name.startsWith("${file.name}.unreadable") }?.forEach { it.delete() }
     }
 }

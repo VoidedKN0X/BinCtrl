@@ -25,6 +25,7 @@ import com.vknxworks.binctrl.ui.common.Format
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,6 +52,7 @@ object Reminders {
     private const val KEY_SENT = "sent"
     private const val KEY_LAST = "last_check"
     private const val NOTIFY_BASE = 2000
+    private const val UNREADABLE = "unreadable"
     private const val WINDOW_MS = 10 * 60_000L
 
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -100,9 +102,10 @@ object Reminders {
     }
 
     /** Puts the alarms in line with the settings: one for each time that's on, or none. */
-    fun schedule(context: Context, p: AppSettings, a: Addresses) {
+    fun schedule(context: Context, p: AppSettings, a: Addresses?) {
+        // They can't be opened now: whether reminders are wanted isn't known, so they stay on.
+        val want = if (a == null) p.background && (p.remindEvening || p.remindMorning) else wanted(p, a)
         val am = context.getSystemService(AlarmManager::class.java) ?: return
-        val want = wanted(p, a)
         val now = LocalDateTime.now()
         for ((kind, on, minutes) in listOf(
             Triple(Kind.EVENING, p.remindEvening, Remind.eveningMinutes(p)),
@@ -145,7 +148,11 @@ object Reminders {
         }
         val today = now.toLocalDate()
         val day = Remind.dayFor(k, today)
-        val all = c.addresses.current()
+        val all = saved(context)
+        if (all == null) {
+            unreadable(context)
+            return@withLock 0
+        }
         if (!force && !wanted(p, all)) return@withLock 0
         val list = all.list.filter { it.remind || force }
         val several = all.list.size > 1
@@ -170,6 +177,38 @@ object Reminders {
             .putLong(KEY_LAST, System.currentTimeMillis() / 1000)
             .apply()
         count
+    }
+
+    /** The addresses, after a moment for a phone that is busy (a receiver only gets a few seconds); null: they can't be opened. */
+    private suspend fun saved(context: Context): Addresses? {
+        val c = context.container
+        withTimeoutOrNull(6_000) {
+            c.addresses.loaded.first { it }
+            c.addresses.unreadable.first { !it }
+        }
+        return if (c.addresses.loaded.value) c.addresses.current() else null
+    }
+
+    /** A reminder is due and your addresses can't be opened: said once, not silently skipped. */
+    private fun unreadable(context: Context) {
+        if (!allowed(context)) return
+        ensureChannel(context)
+        val open = PendingIntent.getActivity(
+            context, 0,
+            Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        val body = context.getString(R.string.unreadable_notify)
+        val n = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.unreadable_title)).setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(open).build()
+        runCatching { context.getSystemService(NotificationManager::class.java)?.notify(UNREADABLE, 1, n) }
+    }
+
+    /** They are open again: "Your addresses can't be opened" goes. */
+    fun readable(context: Context) {
+        context.getSystemService(NotificationManager::class.java)?.cancel(UNREADABLE, 1)
     }
 
     /** Settings → "Send a test reminder": the next collection of [a], now. False when there's none. */

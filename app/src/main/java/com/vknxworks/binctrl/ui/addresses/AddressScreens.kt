@@ -55,6 +55,7 @@ import com.vknxworks.binctrl.data.api.ApiException
 import com.vknxworks.binctrl.data.api.ApiProblem
 import com.vknxworks.binctrl.data.model.Names
 import com.vknxworks.binctrl.data.model.NamesSerializer
+import com.vknxworks.binctrl.ui.common.AddressesUnreadable
 import com.vknxworks.binctrl.ui.common.Format
 import com.vknxworks.binctrl.ui.common.IconTile
 import com.vknxworks.binctrl.ui.common.SheetRow
@@ -99,11 +100,16 @@ fun AddressesScreen() {
     val c = LocalContext.current.container
     val nav = LocalNavigator.current
     val all by c.addresses.all.collectAsStateWithLifecycle()
+    val shut by c.addresses.unreadable.collectAsStateWithLifecycle()
     var menu by remember { mutableStateOf<Address?>(null) }
     var renaming by remember { mutableStateOf<Address?>(null) }
     var removing by remember { mutableStateOf<Address?>(null) }
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.addresses))
+        if (shut) {
+            AddressesUnreadable()
+            return@Column
+        }
         if (all.list.isEmpty()) {
             MessageView(
                 Icons.Outlined.Delete, stringResource(R.string.no_address), stringResource(R.string.no_address_short),
@@ -330,7 +336,11 @@ fun AddNumberScreen(r: AddNumberRoute) {
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
     fun add(a: Address) {
-        val id = c.addresses.add(a)
+        val id = c.addresses.add(a) ?: run {
+            // They can't be opened: what you typed stays here.
+            status = context.getString(R.string.address_not_added)
+            return
+        }
         c.addresses.all.value.find(id)?.let { c.calendar.refreshLater(it, force = true) }
         nav.home(UpcomingRoute)
         toast(context, context.getString(R.string.added_x, a.title))

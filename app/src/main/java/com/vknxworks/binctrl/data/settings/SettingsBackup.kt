@@ -117,7 +117,7 @@ object SettingsBackups {
     fun applyAddresses(cur: Addresses, e: SettingsExport): Addresses {
         val list = mutableListOf<Address>()
         for (a in e.addresses) if (list.none { it.id == a.id || it.samePlace(a) }) list += a
-        return cur.copy(list = list).normalized()
+        return cur.copy(list = list.take(MAX_ADDRESSES)).normalized()
     }
 
     /** "7:30" or "07:30" as "07:30"; null when it isn't a time. */

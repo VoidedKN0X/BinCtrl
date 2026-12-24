@@ -292,4 +292,30 @@
         <item quantity="one">%1$d adres</item>
         <item quantity="other">%1$d adressen</item>
     </plurals>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder de sleutel kom je er alleen in met \"Pincode vergeten?\"; daar staat eerst wat er gewist wordt.</string>
+    <string name="lock_key_lost_reset">Je kunt het slot opnieuw instellen en je gegevens houden.</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_intro_reset">Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_reset_keep">Slot opnieuw instellen, gegevens houden</string>
+    <string name="lock_reset_keep_body">Alles wat BinCtrl bewaart, blijft. Alleen ontgrendelen met je vingerafdruk gaat uit (zet het weer aan in Instellingen). Je bevestigt met de schermvergrendeling van je telefoon en kiest daarna een nieuwe pincode.</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="unreadable_title">Je adressen kunnen niet geopend worden</string>
+    <string name="unreadable_body">Je adressen zijn versleuteld bewaard op deze telefoon, en de beveiligde opslag van de telefoon geeft de sleutel niet. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd of veranderd, en BinCtrl blijft proberen. De telefoon herstarten kan ook helpen.</string>
+    <string name="unreadable_notify">Daardoor werken ophaalherinneringen nu niet. De beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets verwijderd. Tik om BinCtrl te openen.</string>
+    <string name="unreadable_start_empty">Leeg beginnen</string>
+    <string name="unreadable_start_empty_title">Beginnen zonder je adressen?</string>
+    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. Wat niet open kan, blijft bewaard op deze telefoon, wordt niet verwijderd en komt vanzelf terug als de sleutel ooit weer werkt. Zonder de sleutel kan geen enkele app-update het openen. Daarna kun je je adressen opnieuw toevoegen of een back-up terugzetten in Instellingen.</string>
+    <string name="start_empty_failed">Dat is niet gelukt. Er is niets verwijderd. Probeer het later opnieuw.</string>
+    <string name="not_saved">Nog niet bewaard: de beveiligde opslag van de telefoon geeft de sleutel niet. BinCtrl blijft proberen zolang het open is.</string>
+    <string name="address_not_added">Je adressen kunnen nu niet geopend worden, dus dit adres kan er niet bij. Ga terug om te zien wat je kunt doen.</string>
+    <string name="backup_unreadable">Nu niet: je adressen kunnen niet geopend worden. Bij Binnenkort zie je wat je kunt doen.</string>
 </resources>

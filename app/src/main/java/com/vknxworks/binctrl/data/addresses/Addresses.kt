@@ -47,16 +47,13 @@ data class Addresses(val list: List<Address> = emptyList(), val selected: String
 
     fun find(id: String): Address? = list.firstOrNull { it.id == id }
 
-    /** At most [MAX_ADDRESSES], and a selection that exists. */
-    fun normalized(): Addresses {
-        val l = list.take(MAX_ADDRESSES)
-        val sel = if (l.any { it.id == selected }) selected else l.firstOrNull()?.id.orEmpty()
-        return Addresses(l, sel)
-    }
+    /** With a selection that exists. */
+    fun normalized(): Addresses = if (find(selected) != null) this else copy(selected = list.firstOrNull()?.id.orEmpty())
 
     /** [a] added (or the one already there for the same place) and selected; and its id. */
     fun add(a: Address, newId: () -> String = ::newId): Pair<Addresses, String> {
         list.firstOrNull { it.samePlace(a) }?.let { return copy(selected = it.id).normalized() to it.id }
+        if (list.size >= MAX_ADDRESSES) return this to ""
         val withId = if (a.id.isEmpty()) a.copy(id = newId()) else a
         return Addresses(list + withId, withId.id).normalized() to withId.id
     }

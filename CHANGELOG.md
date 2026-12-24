@@ -4,6 +4,20 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.9 (2026-12-24)
+
+Checked on a test phone (Galaxy S9) with test builds of 0.1.8 and this version and made-up addresses, without internet and without a crash. In 0.1.8, one start in which the key didn't answer put the address away for good, and the next one was saved unencrypted; after the update both were there, encrypted, also when the app was stopped at each step of the change of keys, and the PIN still worked. With a key that doesn't answer or doesn't work, BinCtrl said so and nothing on the phone changed; after Start empty and a new address, the old ones came back when their key worked again. With the PIN's key gone, a new PIN could be chosen after the fingerprint and after the phone's screen lock, and the addresses stayed. A half typed postcode was still there after turning the phone and back. That phone has no separate security chip, so the faults themselves, the fingerprint and the screen lock were imitated. Not tried on a phone: the notice of the collection reminders, and restoring a backup while the addresses can't be opened.
+
+### Fixed
+- **A way back in when a phone update broke the key behind your PIN.** Some phones lose the key behind the PIN when the system is updated, and then refuse the right PIN. BinCtrl now says so, and lets you in with your fingerprint or by resetting the lock with your phone's screen lock; you then choose a PIN again. Your addresses and settings stay.
+- **Your addresses no longer vanish when the phone's secure storage doesn't give the key.** Earlier versions put the list aside after one failed try and started without it. Nothing was deleted: a list that was put aside comes back by itself when the key works, together with what you added since. If the key is really lost, no app can open that list any more; BinCtrl says so and lets you start empty or restore a backup.
+- **Your addresses are never saved unencrypted any more.** Earlier versions did that when there was no key. A list saved that way is encrypted as soon as there is a key.
+- **Collection reminders say so when they can't work** because your addresses can't be opened, instead of staying silent.
+- **Turning the phone keeps what you were typing** and the page you were on.
+
+### Behind the scenes
+- The keys no longer depend on the phone's separate security chip; a key that still works moves over by itself.
+
 ## v0.1.8 (2026-12-23)
 
 Checked before this release was published, with unit tests and with test builds on a Samsung Galaxy S9 with a made-up address and calendar: updating from 0.1.7 with the app lock on keeps the address, Sorting in four languages, light and dark and up to the largest text size, the search, "This month" and "Remind me about", each with made-up doubles. Not tried: live data from the Recycle! service.

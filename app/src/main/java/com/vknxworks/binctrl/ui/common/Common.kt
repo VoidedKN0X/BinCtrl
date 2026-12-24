@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,6 +64,7 @@ import com.vknxworks.binctrl.data.model.AddressData
 import com.vknxworks.binctrl.data.model.Fraction
 import com.vknxworks.binctrl.data.model.Point
 import com.vknxworks.binctrl.data.settings.AppSettings
+import com.vknxworks.binctrl.ui.components.ConfirmDialog
 import com.vknxworks.binctrl.ui.components.CtrlBottomSheet
 import com.vknxworks.binctrl.ui.components.CtrlSquareButton
 import com.vknxworks.binctrl.ui.components.CtrlWordmark
@@ -265,7 +267,9 @@ fun NoData(shown: Shown, modifier: Modifier = Modifier): Boolean {
     val context = LocalContext.current
     val c = context.container
     val a = shown.address
+    val shut by c.addresses.unreadable.collectAsStateWithLifecycle()
     when {
+        shut -> AddressesUnreadable(modifier)
         a == null -> MessageView(
             Icons.Outlined.Delete,
             stringResource(R.string.no_address),
@@ -288,6 +292,37 @@ fun NoData(shown: Shown, modifier: Modifier = Modifier): Boolean {
         }
     }
     return true
+}
+
+/** In the place of your addresses while they can't be opened. */
+@Composable
+fun AddressesUnreadable(modifier: Modifier = Modifier) {
+    val app = LocalContext.current.applicationContext
+    val c = app.container
+    val mayStartEmpty by c.addresses.mayStartEmpty.collectAsStateWithLifecycle()
+    var asking by remember { mutableStateOf(false) }
+    MessageView(
+        Icons.Outlined.Lock,
+        stringResource(R.string.unreadable_title),
+        stringResource(R.string.unreadable_body),
+        modifier,
+        actionLabel = stringResource(R.string.try_again),
+        onAction = { c.addresses.retry() },
+        secondLabel = if (mayStartEmpty) stringResource(R.string.unreadable_start_empty) else null,
+        onSecond = { asking = true },
+    )
+    if (asking) {
+        ConfirmDialog(
+            title = stringResource(R.string.unreadable_start_empty_title),
+            body = stringResource(R.string.unreadable_start_empty_body),
+            confirm = stringResource(R.string.unreadable_start_empty),
+            onDismiss = { asking = false },
+            onConfirm = {
+                asking = false
+                c.appScope.launch { if (!c.addresses.startEmpty()) withContext(Dispatchers.Main) { toast(app, app.getString(R.string.start_empty_failed)) } }
+            },
+        )
+    }
 }
 
 /** A picture from assets.recycleapp.be (nothing until it's loaded). */
