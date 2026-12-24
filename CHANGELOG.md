@@ -17,6 +17,7 @@ Checked on a test phone (Galaxy S9) with test builds of 0.1.8 and this version a
 
 ### Behind the scenes
 - The keys no longer depend on the phone's separate security chip; a key that still works moves over by itself.
+- A save that can't be put in its place no longer removes the copy that was there.
 
 ## v0.1.8 (2026-12-23)
 

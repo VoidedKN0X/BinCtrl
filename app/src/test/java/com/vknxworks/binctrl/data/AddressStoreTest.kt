@@ -14,6 +14,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -55,8 +56,14 @@ class AddressStoreTest {
     private fun open(retries: List<Long> = emptyList()) = AddressStore(dir, DataKeyStore(dir, phone), scope, retries = retries).also { s -> runBlocking { withTimeout(5_000) { s.loaded.first { it } } } }
     private fun AddressStore.numbers() = all.value.list.map { it.houseNumber }
     private fun until(what: () -> Boolean) = runBlocking { withTimeout(5_000) { while (!what()) kotlinx.coroutines.delay(10) } }
-    /** What is on the disk opens and holds [n]. */
-    private fun saved(vararg n: Int) = until { runCatching { AddressStore.file(dir, DataKeyStore(dir, phone)).load()?.list?.map { it.houseNumber } }.getOrNull() == n.map { "$it" } }
+    /** What is on the disk opens and holds [n]. Only reads: a second store here would take part in the saving. */
+    private fun saved(vararg n: Int) = until {
+        runCatching {
+            val key = phone.unwrap(File(dir, DataKeyStore.FILE).readBytes())
+            val list = Json { ignoreUnknownKeys = true }.decodeFromString(Addresses.serializer(), String(SealedFile.open(key, file.readBytes())))
+            list.list.map { it.houseNumber } == n.map { "$it" }
+        }.getOrDefault(false)
+    }
 
     @Test fun addedSealedAndThereAgain() {
         assertEquals("id1", open().add(address(1)))
