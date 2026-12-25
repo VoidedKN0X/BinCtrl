@@ -4,6 +4,14 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.12 (2026-12-26)
+
+CHECKED_LINE
+
+### Fixed
+- **A calendar you deleted no longer comes back by itself.** When BinCtrl was just fetching the calendar of an address, the answer was still saved after "Forgot PIN?", after "Clear saved data" and after you removed that address. What was fetched before is now dropped.
+- **"Forgot PIN?" also deletes the calendar file made for "Add to calendar"** and which reminders were sent. When one of these can't be deleted, the lock stays on and BinCtrl says so. The key your addresses were encrypted with goes too; it opened nothing any more.
+
 ## v0.1.11 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with made-up addresses and test builds shrunk like the released ones, without internet and without a crash: updating from 0.1.10 with the app lock on, and turning the lock off and on again. With the lock on, Android ended BinCtrl while the page to choose a file was open: after the PIN the backup held the addresses, and BinCtrl said "Saved". The same while the addresses couldn't be opened: BinCtrl said so and made no backup; the empty file you had just named stays behind. A backup made by 0.1.10 was restored. The empty backup itself didn't come up in 0.1.10 on this phone: it depends on how fast the phone reads the addresses. **Only in automatic tests:** restoring a backup without addresses. **Only read in the code:** settings that can't be opened during a backup, and the message about addresses that were put aside with "Start empty".

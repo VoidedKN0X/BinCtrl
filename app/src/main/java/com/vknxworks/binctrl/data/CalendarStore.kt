@@ -41,8 +41,11 @@ class CalendarStore(private val dir: File, private val keys: DataKeyStore, priva
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; explicitNulls = false }
     private val _states = MutableStateFlow<Map<String, CalendarState>>(emptyMap())
     private val files = ConcurrentHashMap<String, SealedJson>()
-    private val running = ConcurrentHashMap.newKeySet<String>()
-    private val readLock = Mutex()
+    /** One at a time on the disk: deleting waits for a file that is being written, and takes it along. */
+    private val disk = Mutex()
+    /** Which calendar of an address counts: another one after it was deleted. What was fetched for the earlier one is dropped. */
+    private val current = ConcurrentHashMap<String, Any>()
+    private val running = ConcurrentHashMap<String, Any>()
 
     /** Every address's state, by id (only those looked at so far). */
     val states: StateFlow<Map<String, CalendarState>> = _states.asStateFlow()
@@ -55,7 +58,7 @@ class CalendarStore(private val dir: File, private val keys: DataKeyStore, priva
     /** Reads the kept copy of [id] the first time it's needed. */
     suspend fun load(id: String): CalendarState {
         _states.value[id]?.let { return it }
-        return readLock.withLock {
+        return disk.withLock {
             _states.value[id] ?: run {
                 val d = withContext(Dispatchers.IO) { file(id).read()?.let { runCatching { json.decodeFromString(AddressData.serializer(), it) }.getOrNull() } }
                 val s = CalendarState(data = d)
@@ -74,21 +77,29 @@ class CalendarStore(private val dir: File, private val keys: DataKeyStore, priva
 
     /** Refreshes [a] when stale (or always with [force]); true when it's fresh afterwards. */
     suspend fun refresh(a: Address, force: Boolean): Boolean {
+        val mine = current.getOrPut(a.id) { Any() }
         val old = load(a.id).data
         if (!force && !isStale(old)) return true
-        if (!running.add(a.id)) return true
-        set(a.id) { it.copy(loading = true) }
+        if (running.putIfAbsent(a.id, mine) != null) return true
         try {
+            disk.withLock {
+                if (current[a.id] !== mine) return false
+                set(a.id) { it.copy(loading = true) }
+            }
             val d = withContext(Dispatchers.IO) { fetch(a, old, force) }
-            withContext(Dispatchers.IO) { file(a.id).write(json.encodeToString(AddressData.serializer(), d)) }
-            set(a.id) { CalendarState(data = d) }
-            return true
+            return disk.withLock {
+                // Deleted while it was being fetched: it must not come back.
+                if (current[a.id] !== mine) return@withLock false
+                withContext(Dispatchers.IO) { file(a.id).write(json.encodeToString(AddressData.serializer(), d)) }
+                set(a.id) { CalendarState(data = d) }
+                true
+            }
         } catch (e: Exception) {
             val p = (e as? ApiException)?.problem ?: ApiProblem.NETWORK
-            set(a.id) { it.copy(loading = false, error = p) }
+            if (current[a.id] === mine) set(a.id) { it.copy(loading = false, error = p) }
             return false
         } finally {
-            running.remove(a.id)
+            running.remove(a.id, mine)
         }
     }
 
@@ -131,18 +142,25 @@ class CalendarStore(private val dir: File, private val keys: DataKeyStore, priva
 
     /** Forgets a removed address's data. */
     fun forget(id: String) {
-        _states.update { it - id }
-        scope.launch(Dispatchers.IO) { file(id).delete() }
+        drop(id)
+        scope.launch(Dispatchers.IO) { disk.withLock { file(id).delete() } }
     }
 
     /** Clears everything kept (Settings → Clear saved data), logos too. False when a file stayed. */
-    suspend fun clearAll(): Boolean {
-        _states.value = emptyMap()
-        return withContext(Dispatchers.IO) {
+    suspend fun clearAll(): Boolean = disk.withLock {
+        (current.keys + running.keys + _states.value.keys).forEach(::drop)
+        withContext(Dispatchers.IO) {
             dir.listFiles()?.forEach { it.delete() }
             files.clear()
             dir.listFiles().isNullOrEmpty()
         }
+    }
+
+    /** What is being fetched for [id] now doesn't count any more, and a new fetch may start. */
+    private fun drop(id: String) {
+        current.remove(id)
+        running.remove(id)
+        _states.update { it - id }
     }
 
     /** Every fraction collected at the door at any of [ids], by name (for the reminder settings). */

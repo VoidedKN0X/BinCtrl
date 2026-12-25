@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
 class Assets(private val dir: File, private val api: RecycleApi, private val scope: CoroutineScope) {
     private val memory = LruCache<String, ImageBitmap>(96)
     private val failed = ConcurrentHashMap.newKeySet<String>()
+    @Volatile private var cleared = 0
     private val loading = ConcurrentHashMap<String, Deferred<ImageBitmap?>>()
 
     private fun file(path: String) = File(dir, path.map { if (it.isLetterOrDigit() || it in ".-_@") it else '_' }.joinToString(""))
@@ -35,16 +36,12 @@ class Assets(private val dir: File, private val api: RecycleApi, private val sco
             scope.async(Dispatchers.IO) {
                 try {
                     val f = file(path)
+                    val round = cleared
                     decode(runCatching { f.readBytes() }.getOrNull())?.let { return@async it }
                     val bytes = runCatching { api.asset(path) }.getOrNull()
                     val bmp = decode(bytes)
                     if (bmp != null && bytes != null) {
-                        runCatching {
-                            dir.mkdirs()
-                            val tmp = File(dir, "${f.name}.tmp")
-                            tmp.writeBytes(bytes)
-                            tmp.renameTo(f)
-                        }
+                        runCatching { keep(f, bytes, round) }
                     } else {
                         failed += path
                     }
@@ -71,9 +68,20 @@ class Assets(private val dir: File, private val api: RecycleApi, private val sco
         }.getOrNull()
     }
 
-    /** Forgets every picture (Settings → Clear saved data). */
-    /** False when a file stayed. */
+    /** Not when everything was deleted while it was being fetched. */
+    @Synchronized
+    private fun keep(f: File, bytes: ByteArray, round: Int) {
+        if (round != cleared) return
+        dir.mkdirs()
+        val tmp = File(dir, "${f.name}.tmp")
+        tmp.writeBytes(bytes)
+        tmp.renameTo(f)
+    }
+
+    /** Forgets every picture (Settings → Clear saved data). False when a file stayed. */
+    @Synchronized
     fun clear(): Boolean {
+        cleared++
         memory.evictAll()
         failed.clear()
         dir.listFiles()?.forEach { it.delete() }

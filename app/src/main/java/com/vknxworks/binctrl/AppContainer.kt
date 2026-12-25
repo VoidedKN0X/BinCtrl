@@ -1,5 +1,6 @@
 package com.vknxworks.binctrl
 
+import com.vknxworks.binctrl.data.forgetSealed
 import java.io.IOException
 import android.content.Context
 import com.vknxworks.binctrl.data.Assets
@@ -16,6 +17,7 @@ import com.vknxworks.binctrl.ui.lock.AppLock
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -104,16 +106,25 @@ class AppContainer(val context: Context) {
      * protects (your addresses, their calendars and reminders) and every setting are deleted and the lock turned
      * off.
      */
-    suspend fun forgetEverything(): Boolean {
+    suspend fun forgetEverything(): Boolean = withContext(NonCancellable) { erase() }
+
+    private suspend fun erase(): Boolean {
+        val calendars: suspend () -> Unit = { if (!calendar.clearAll()) throw IOException("a calendar stayed") }
         // All of it gone from the phone, or the lock stays on. The settings first: when that fails, nothing else has gone.
         try {
             settings.safe.wipe()
             addresses.wipe()
-            if (!calendar.clearAll() || !withContext(Dispatchers.IO) { assets.clear() }) return false
+            calendars()
         } catch (_: IOException) {
             return false
         }
-        Reminders.forget(context)
+        val rest = withContext(Dispatchers.IO) {
+            // The .ics made for a calendar app holds your collections too.
+            val shared = File(context.cacheDir, "export").deleteRecursively()
+            assets.clear() && shared && Reminders.forget(context)
+        }
+        // Then the key: nothing else is encrypted with it.
+        if (!rest || !forgetSealed(dataKeys, addresses::wipe, calendars)) return false
         // The lock last; when that can't be saved it stays on.
         try {
             vault.disable()

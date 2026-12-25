@@ -286,10 +286,10 @@ object Reminders {
         runCatching { context.getSystemService(NotificationManager::class.java)?.notify(NOTIFY_BASE + (a.id.hashCode() and 0xFFFF), n) }
     }
 
-    /** Forgets which reminders were sent (Forgot PIN). */
-    fun forget(context: Context) {
-        state(context).edit().clear().apply()
+    /** Forgets which reminders were sent, and for which addresses (Forgot PIN). False when that can't be saved. */
+    fun forget(context: Context): Boolean {
         context.getSystemService(NotificationManager::class.java)?.cancelAll()
+        return state(context).edit().clear().commit()
     }
 }
 

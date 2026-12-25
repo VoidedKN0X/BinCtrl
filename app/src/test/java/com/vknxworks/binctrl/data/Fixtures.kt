@@ -40,7 +40,7 @@ class MockServer : AutoCloseable {
         server.start()
     }
 
-    private fun byPath(path: String): Pair<Int, ByteArray> {
+    fun byPath(path: String): Pair<Int, ByteArray> {
         val name = when {
             path.endsWith("/zipcodes") -> "zipcodes"
             path.endsWith("/streets") -> "streets"
