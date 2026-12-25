@@ -4,6 +4,18 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.10 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with made-up addresses and test builds shrunk like the released ones, without internet and without a crash: updating from 0.1.9 with the app lock on; turning the lock off and on again; damaged settings, which 0.1.9 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; "Forgot PIN?", after which the addresses, the settings and the file that was put aside were gone and the lock was off; and the notification that reminders wait, though with made-up addresses that had no collections coming, so no reminder was really lost there. The phone itself wasn't restarted for that. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Not tried:** a real fingerprint, and reminders with a real collection calendar.
+
+### Fixed
+- **Settings that can't be read are no longer taken for the standard ones.** BinCtrl says so and lets you try again or start over. Until then BinCtrl hides itself in screenshots and recent apps, the reminders you had set keep coming, and nothing is written over the damaged file. After a restart of the phone Android has forgotten the reminders; BinCtrl then tells you in a notification that they wait until you open it.
+- **A damaged lock file no longer turns the app lock off.** BinCtrl keeps a second copy, and your PIN is checked with that. If both can't be read, the app stays locked.
+- When the phone's secure storage gives no key for a change you made, BinCtrl keeps trying for a day for as long as it runs, and says that the change is only in memory until then.
+- **A first save that couldn't be put in its place is no longer written over** by the next one.
+- "Forgot PIN?" only turns the app lock off once everything it deletes is gone from the phone. When something can't be deleted, the lock stays on and BinCtrl says so.
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and BinCtrl says so.
+
 ## v0.1.9 (2026-12-24)
 
 Checked on a test phone (Galaxy S9) with test builds of 0.1.8 and this version and made-up addresses, without internet and without a crash. In 0.1.8, one start in which the key didn't answer put the address away for good, and the next one was saved unencrypted; after the update both were there, encrypted, also when the app was stopped at each step of the change of keys, and the PIN still worked. With a key that doesn't answer or doesn't work, BinCtrl said so and nothing on the phone changed; after Start empty and a new address, the old ones came back when their key worked again. With the PIN's key gone, a new PIN could be chosen after the fingerprint and after the phone's screen lock, and the addresses stayed. A half typed postcode was still there after turning the phone and back. That phone has no separate security chip, so the faults themselves, the fingerprint and the screen lock were imitated. Not tried on a phone: the notice of the collection reminders, and restoring a backup while the addresses can't be opened. After the last small change, to how a save is put in its place, only the update from 0.1.8 with an address and adding addresses with a restart in between were repeated on the phone.

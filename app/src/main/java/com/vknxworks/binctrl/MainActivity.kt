@@ -1,5 +1,6 @@
 package com.vknxworks.binctrl
 
+import com.vknxworks.binctrl.ui.components.SettingsNotice
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -119,7 +120,10 @@ class MainActivity : ComponentActivity() {
             }
             BinCtrlTheme(dark) {
                 // Nothing of the app is shown while the app lock is locked.
-                AppLockGate { AppRoot() }
+                AppLockGate {
+                    AppRoot()
+                    if (AppLock.request == null) SettingsNotice(c.settings.safe)
+                }
             }
         }
     }

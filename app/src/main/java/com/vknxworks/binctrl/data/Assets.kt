@@ -72,9 +72,11 @@ class Assets(private val dir: File, private val api: RecycleApi, private val sco
     }
 
     /** Forgets every picture (Settings → Clear saved data). */
-    fun clear() {
+    /** False when a file stayed. */
+    fun clear(): Boolean {
         memory.evictAll()
         failed.clear()
         dir.listFiles()?.forEach { it.delete() }
+        return dir.listFiles().isNullOrEmpty()
     }
 }

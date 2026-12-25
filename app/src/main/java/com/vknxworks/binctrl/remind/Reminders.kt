@@ -106,6 +106,7 @@ object Reminders {
         // They can't be opened now: whether reminders are wanted isn't known, so they stay on.
         val want = if (a == null) p.background && (p.remindEvening || p.remindMorning) else wanted(p, a)
         val am = context.getSystemService(AlarmManager::class.java) ?: return
+        context.getSystemService(NotificationManager::class.java)?.cancel(UNREADABLE, 2)
         val now = LocalDateTime.now()
         for ((kind, on, minutes) in listOf(
             Triple(Kind.EVENING, p.remindEvening, Remind.eveningMinutes(p)),
@@ -127,6 +128,32 @@ object Reminders {
         }
     }
 
+    /** The settings can't be read: the alarm that just came is set again for the same time tomorrow, and nothing else changes. */
+    private fun again(context: Context, kind: Kind) {
+        val am = context.getSystemService(AlarmManager::class.java) ?: return
+        val at = System.currentTimeMillis() + 24 * 60 * 60_000L - WINDOW_MS / 2
+        runCatching { am.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, pending(context, kind)) }
+        runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(context, kind, backup = true)) }
+    }
+
+    /** [schedule] with what is saved; [came]: the alarm this follows. After a restart of the phone Android has forgotten the alarms. */
+    suspend fun scheduleSaved(context: Context, came: Kind?) {
+        val c = context.container
+        val p = c.settings.saved()
+        if (p != null) schedule(context, p, c.addresses.current()) else if (came != null) again(context, came) else if (Kind.entries.none { isSet(context, it) }) waiting(context)
+    }
+
+    private fun isSet(context: Context, kind: Kind): Boolean = PendingIntent.getBroadcast(
+        context, kind.ordinal + 1, Intent(context, RemindReceiver::class.java).setAction(ACTION_CHECK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE,
+    ) != null
+
+    /** No alarm is set and the settings that say when can't be read: said, when an address has reminders on. */
+    private suspend fun waiting(context: Context) {
+        val list = saved(context)
+        if (list == null) unreadable(context)
+        else if (list.list.any { it.remind }) tell(context, 2, R.string.settings_unreadable, R.string.settings_unreadable_restart)
+    }
+
     // ---------------------------------------------------------------- checking
 
     private fun state(context: Context) = context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
@@ -137,10 +164,14 @@ object Reminders {
      */
     suspend fun check(context: Context, kind: Kind?, force: Boolean): Int = checking.withLock {
         val c = context.container
-        val p = c.settings.read()
+        val known = c.settings.saved()
+        val p = known ?: c.settings.settings.value
         val now = LocalDateTime.now()
+        // The settings can't be read, but this alarm was set when they could: that reminder was wanted.
+        val blind = kind != null && known == null
         val due = Remind.dueNow(p, now.hour * 60 + now.minute)
         val k = when {
+            blind -> kind!!
             kind != null && force -> kind
             kind != null && kind == due -> kind
             kind == null && due != null -> due
@@ -153,7 +184,7 @@ object Reminders {
             unreadable(context)
             return@withLock 0
         }
-        if (!force && !wanted(p, all)) return@withLock 0
+        if (!force && !blind && !wanted(p, all)) return@withLock 0
         val list = all.list.filter { it.remind || force }
         val several = all.list.size > 1
         val st = state(context)
@@ -190,7 +221,9 @@ object Reminders {
     }
 
     /** A reminder is due and your addresses can't be opened: said once, not silently skipped. */
-    private fun unreadable(context: Context) {
+    private fun unreadable(context: Context) = tell(context, 1, R.string.unreadable_title, R.string.unreadable_notify)
+
+    private fun tell(context: Context, id: Int, title: Int, text: Int) {
         if (!allowed(context)) return
         ensureChannel(context)
         val open = PendingIntent.getActivity(
@@ -198,12 +231,12 @@ object Reminders {
             Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val body = context.getString(R.string.unreadable_notify)
+        val body = context.getString(text)
         val n = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.unreadable_title)).setContentText(body)
+            .setContentTitle(context.getString(title)).setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(open).build()
-        runCatching { context.getSystemService(NotificationManager::class.java)?.notify(UNREADABLE, 1, n) }
+        runCatching { context.getSystemService(NotificationManager::class.java)?.notify(UNREADABLE, id, n) }
     }
 
     /** They are open again: "Your addresses can't be opened" goes. */
@@ -273,10 +306,7 @@ class RemindReceiver : BroadcastReceiver() {
             } catch (_: Exception) {
                 // Never crash in the background.
             } finally {
-                runCatching {
-                    val c = app.container
-                    Reminders.schedule(app, c.settings.read(), c.addresses.current())
-                }
+                runCatching { Reminders.scheduleSaved(app, kind) }
                 result.finish()
             }
         }
@@ -297,8 +327,7 @@ class RescheduleReceiver : BroadcastReceiver() {
         val result = goAsync()
         Reminders.scope.launch {
             try {
-                val c = app.container
-                Reminders.schedule(app, c.settings.read(), c.addresses.current())
+                Reminders.scheduleSaved(app, null)
                 Reminders.check(app, null, force = false)
             } catch (_: Exception) {
             } finally {

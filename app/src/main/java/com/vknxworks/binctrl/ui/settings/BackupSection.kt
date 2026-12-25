@@ -57,6 +57,10 @@ fun BackupGroup() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
+        if (c.settings.safe.unreadable.value) {
+            toast(R.string.settings_file_unreadable)
+            return@rememberLauncherForActivityResult
+        }
         val text = SettingsBackups.export(
             SettingsBackups.from(
                 c.addresses.all.value, c.settings.settings.value, PulseAccent.enabled, PulseAccent.reduceTransparency,
@@ -79,6 +83,10 @@ fun BackupGroup() {
 
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
+        if (c.settings.safe.unreadable.value) {
+            toast(R.string.settings_file_unreadable)
+            return@rememberLauncherForActivityResult
+        }
         scope.launch {
             val result = runCatching {
                 val text = withContext(Dispatchers.IO) { readSmall(context, uri) } ?: throw BackupFormatException(newer = false)
@@ -128,11 +136,11 @@ fun BackupGroup() {
                             return@launch
                         }
                         removed.filter { id -> next.find(id) == null }.forEach { c.calendar.forget(it) }
-                        c.settings.update { SettingsBackups.apply(b.settings, it) }
+                        val kept = c.settings.update { SettingsBackups.apply(b.settings, it) }
                         withContext(Dispatchers.Main) {
                             b.settings.wallpaperColour?.let { PulseAccent.set(it) }
                             b.settings.reduceTransparency?.let { PulseAccent.changeReduceTransparency(it) }
-                            Toast.makeText(app, R.string.backup_restored, Toast.LENGTH_LONG).show()
+                            Toast.makeText(app, if (kept) R.string.backup_restored else R.string.not_saved_settings, Toast.LENGTH_LONG).show()
                         }
                         next.current?.let { c.calendar.refresh(it, force = false) }
                     }

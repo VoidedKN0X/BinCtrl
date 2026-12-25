@@ -68,6 +68,26 @@ class KeptTest {
         assertArrayEquals("reading writes nothing", before, file.readBytes())
     }
 
+    @Test fun theOnlyCopyIsNeverWrittenOver() {
+        kept().save(listOf("a"))
+        val tmp = File(dir, file.name + ".tmp")
+        val k = kept()
+        assertEquals(listOf("a"), k.load())
+        assertTrue(file.renameTo(tmp))
+        val only = tmp.readBytes()
+        // Nothing can be renamed in it: a storage fault.
+        assertTrue(dir.setWritable(false))
+        try {
+            assertFalse(k.save(listOf("a", "b")))
+            assertArrayEquals(only, tmp.readBytes())
+            assertNull("not empty", kept().load())
+        } finally {
+            dir.setWritable(true)
+        }
+        assertTrue(k.save(listOf("a", "b")))
+        assertEquals(listOf("a", "b"), kept().load())
+    }
+
     @Test fun anOrdinaryFileIsSealed() {
         file.writeText("[a")
         assertEquals(listOf("a"), kept().load())

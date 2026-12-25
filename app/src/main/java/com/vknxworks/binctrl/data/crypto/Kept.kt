@@ -77,6 +77,8 @@ class KeptFile<T : Any>(
     @Synchronized
     fun save(value: T): Boolean {
         if (shut) return false
+        // An earlier save that never took the file's place is the only copy there is: not written over.
+        if (!file.exists() && read(tmp) != null && !tmp.renameTo(file)) return false
         return runCatching {
             val sealed = keys.sealNew(encode(value).toByteArray(Charsets.UTF_8)) ?: return false
             SealedFile.writeAtomic(file, tmp, sealed)

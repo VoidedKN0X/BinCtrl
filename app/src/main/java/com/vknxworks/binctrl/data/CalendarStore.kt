@@ -135,12 +135,13 @@ class CalendarStore(private val dir: File, private val keys: DataKeyStore, priva
         scope.launch(Dispatchers.IO) { file(id).delete() }
     }
 
-    /** Clears everything kept (Settings → Clear saved data), logos too. */
-    suspend fun clearAll() {
+    /** Clears everything kept (Settings → Clear saved data), logos too. False when a file stayed. */
+    suspend fun clearAll(): Boolean {
         _states.value = emptyMap()
-        withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             dir.listFiles()?.forEach { it.delete() }
             files.clear()
+            dir.listFiles().isNullOrEmpty()
         }
     }
 

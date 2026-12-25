@@ -51,6 +51,8 @@
     <string name="lock_pin_too_easy">Trop facile à deviner. Choisissez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code PIN. Réessayez.</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
+    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de BinCtrl dans les paramètres Android.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Suivant</string>
     <string name="lock_done">OK</string>
@@ -319,7 +321,19 @@
     <string name="unreadable_start_empty_title">Repartir sans vos adresses ?</string>
     <string name="unreadable_start_empty_body">À faire seulement si réessayer n\'aide pas. Ce qui ne s\'ouvre pas reste sur ce téléphone, n\'est pas supprimé et revient tout seul si la clé fonctionne à nouveau un jour. Sans la clé, aucune mise à jour de l\'app ne peut l\'ouvrir. Vous pourrez ensuite ajouter à nouveau vos adresses ou restaurer une sauvegarde dans les réglages.</string>
     <string name="start_empty_failed">Cela n\'a pas fonctionné. Rien n\'a été supprimé. Réessayez plus tard.</string>
-    <string name="not_saved">Pas encore enregistré : le stockage sécurisé du téléphone ne donne pas la clé. BinCtrl continue d\'essayer tant qu\'il est ouvert.</string>
+    <string name="not_saved">Pas encore enregistré : le stockage du téléphone est plein, ou son stockage sécurisé ne donne pas la clé. BinCtrl continue d\'essayer tant qu\'il fonctionne ; d\'ici là, la modification n\'est qu\'en mémoire.</string>
     <string name="address_not_added">Vos adresses ne peuvent pas être ouvertes pour l\'instant, celle-ci ne peut donc pas être ajoutée. Revenez en arrière pour voir ce que vous pouvez faire.</string>
     <string name="backup_unreadable">Pas maintenant : vos adresses ne peuvent pas être ouvertes. L\'onglet À venir montre ce que vous pouvez faire.</string>
+    <string name="settings_file_unreadable">Impossible pour le moment : vos réglages ne peuvent pas être lus. Rouvrez l\'app pour réessayer ou recommencer.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_restart">Après ce redémarrage, BinCtrl ne peut pas programmer vos rappels de collecte. Ils attendent que vous ouvriez BinCtrl et que les réglages puissent être lus. Rien n\'a été supprimé.</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="not_saved_settings">Vos adresses sont restaurées, mais les réglages n\'ont pas pu être enregistrés.</string>
 </resources>

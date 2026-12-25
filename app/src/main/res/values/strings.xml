@@ -60,6 +60,8 @@
     <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
+    <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear BinCtrl\'s storage in Android\'s settings.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Next</string>
     <string name="lock_done">Done</string>
@@ -348,7 +350,19 @@
     <string name="unreadable_start_empty_title">Start without your addresses?</string>
     <string name="unreadable_start_empty_body">Only do this if trying again doesn\'t help. What can\'t be opened is kept on this phone, not deleted, and comes back by itself if the key ever works again. Without the key, no app update can open it. You can then add your addresses again, or restore a backup in Settings.</string>
     <string name="start_empty_failed">That didn\'t work. Nothing was deleted. Try again later.</string>
-    <string name="not_saved">Not saved yet: the phone\'s secure storage doesn\'t give the key. BinCtrl keeps trying while it is open.</string>
+    <string name="not_saved">Not saved yet: the phone\'s storage is full, or its secure storage doesn\'t give the key. BinCtrl keeps trying for as long as it runs; until then the change is only in memory.</string>
     <string name="address_not_added">Your addresses can\'t be opened now, so this one can\'t be added. Go back to see what you can do.</string>
     <string name="backup_unreadable">Not now: your addresses can\'t be opened. Upcoming shows what you can do.</string>
+    <string name="settings_file_unreadable">Not possible now: your settings can\'t be read. Open the app again to try again or start over.</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_restart">After this restart BinCtrl can\'t set your collection reminders. They wait until you open BinCtrl and the settings can be read. Nothing was deleted.</string>
+    <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over with the standard settings?</string>
+    <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
+    <string name="not_saved_settings">Your addresses are restored, but the settings couldn\'t be saved.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.vknxworks.binctrl
 
+import java.io.IOException
 import android.content.Context
 import com.vknxworks.binctrl.data.Assets
 import com.vknxworks.binctrl.data.CalendarStore
@@ -23,6 +24,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
+/**
+ * How soon the phone's secure storage is asked again while it gives no key: soon at first, then every five minutes for a
+ * day.
+ */
+private val KEEP_TRYING: List<Long> = listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L) + List(288) { 300_000L }
+
 /** Manual dependency container; one per process (also when an alarm or a restart starts BinCtrl without a screen). */
 class AppContainer(val context: Context) {
     /**
@@ -44,7 +51,7 @@ class AppContainer(val context: Context) {
     /** Your addresses. Every change puts the reminders' alarms in line. */
     val addresses = AddressStore(context.filesDir, dataKeys, appScope, onNotSaved = {
         android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, R.string.not_saved, android.widget.Toast.LENGTH_LONG).show() }
-    })
+    }, retries = KEEP_TRYING)
 
     /** Each address's calendar, guide, parks and waste company. */
     val calendar = CalendarStore(File(context.noBackupFilesDir, "calendars"), dataKeys, api, appScope)
@@ -59,8 +66,9 @@ class AppContainer(val context: Context) {
         AppLock.onLocked = { onLocked() }
         // The alarms follow the settings and the addresses (once both have been read).
         appScope.launch {
-            // While the addresses can't be opened the alarms stay as they are: they say so, and go on once it works.
+            // While the addresses or the settings can't be read the alarms stay as they are, and go on once it works.
             combine(settings.settings, settings.loaded, addresses.all, addresses.loaded, addresses.unreadable) { s, a, list, b, shut -> if (a && b && !shut) s to list else null }
+                .combine(settings.known) { pair, known -> if (known) pair else null }
                 .filter { it != null }
                 .distinctUntilChanged()
                 .collect { pair ->
@@ -96,14 +104,24 @@ class AppContainer(val context: Context) {
      * protects (your addresses, their calendars and reminders) and every setting are deleted and the lock turned
      * off.
      */
-    suspend fun forgetEverything() {
-        addresses.wipe()
-        calendar.clearAll()
-        withContext(Dispatchers.IO) { assets.clear() }
+    suspend fun forgetEverything(): Boolean {
+        // All of it gone from the phone, or the lock stays on. The settings first: when that fails, nothing else has gone.
+        try {
+            settings.safe.wipe()
+            addresses.wipe()
+            if (!calendar.clearAll() || !withContext(Dispatchers.IO) { assets.clear() }) return false
+        } catch (_: IOException) {
+            return false
+        }
         Reminders.forget(context)
-        settings.update { AppSettings() }
-        vault.disable()
+        // The lock last; when that can't be saved it stays on.
+        try {
+            vault.disable()
+        } catch (_: java.io.IOException) {
+            return false
+        }
         AppLock.markUnlocked()
+        return true
     }
 
     fun onLocked() {
