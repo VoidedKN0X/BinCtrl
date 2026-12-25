@@ -4,6 +4,15 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.11 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with made-up addresses and test builds shrunk like the released ones, without internet and without a crash: updating from 0.1.10 with the app lock on, and turning the lock off and on again. With the lock on, Android ended BinCtrl while the page to choose a file was open: after the PIN the backup held the addresses, and BinCtrl said "Saved". The same while the addresses couldn't be opened: BinCtrl said so and made no backup; the empty file you had just named stays behind. A backup made by 0.1.10 was restored. The empty backup itself didn't come up in 0.1.10 on this phone: it depends on how fast the phone reads the addresses. **Only in automatic tests:** restoring a backup without addresses. **Only read in the code:** settings that can't be opened during a backup, and the message about addresses that were put aside with "Start empty".
+
+### Fixed
+- **A backup is never made without your addresses any more.** When Android had closed BinCtrl while you picked the file, the backup could be empty and still say "Saved", and restoring it removed your addresses. BinCtrl now waits until they have been read. When they or your settings can't be opened, it makes no backup and says why.
+- **Restoring a backup without addresses leaves yours as they are**, also one made by an earlier version, and BinCtrl says so before you confirm.
+- After "Start empty", a backup says that the addresses that can't be opened aren't in it.
+
 ## v0.1.10 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with made-up addresses and test builds shrunk like the released ones, without internet and without a crash: updating from 0.1.9 with the app lock on; turning the lock off and on again; damaged settings, which 0.1.9 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; "Forgot PIN?", after which the addresses, the settings and the file that was put aside were gone and the lock was off; and the notification that reminders wait, though with made-up addresses that had no collections coming, so no reminder was really lost there. The phone itself wasn't restarted for that. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, and both lock files damaged. **Not tried:** a real fingerprint, and reminders with a real collection calendar.

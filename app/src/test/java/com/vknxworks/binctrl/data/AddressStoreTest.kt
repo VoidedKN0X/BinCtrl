@@ -72,6 +72,20 @@ class AddressStoreTest {
         assertEquals(listOf("1"), open().numbers())
     }
 
+    @Test fun aBackupWaitsForTheAddressesAndIsNeverMadeWithoutThem() {
+        open().add(address(1)); saved(1)
+        // Straight after the start, before they have been read.
+        val early = AddressStore(dir, DataKeyStore(dir, phone), scope, retries = emptyList())
+        assertEquals(listOf("1"), runBlocking { withTimeout(5_000) { early.current() } }?.list?.map { it.houseNumber })
+        phone.kill()
+        val s = open()
+        assertNull(runBlocking { s.current() })
+        assertTrue(runBlocking { s.startEmpty() })
+        // What was there is only kept aside now, and a backup says so.
+        assertEquals(emptyList<Address>(), runBlocking { s.current() }?.list)
+        assertTrue(s.aside.value)
+    }
+
     @Test fun aBusyPhoneHidesNothingAndRefusesChanges() {
         open().add(address(1)); saved(1)
         val before = file.readBytes()

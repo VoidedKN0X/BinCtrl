@@ -100,6 +100,8 @@
     <string name="backup_restore_sub">Ersetzt deine Adressen und Einstellungen, nachdem du bestätigst</string>
     <string name="backup_restore_title">Diese Sicherung wiederherstellen?</string>
     <string name="backup_restore_body">Erstellt am %1$s.\n\nAdressen: %2$d (ersetzt deine %3$d)\n\nDeine Einstellungen werden auch ersetzt; Datenschutzeinstellungen können nur strenger werden. Deine PIN und die App-Sperre bleiben, wie sie sind.</string>
+    <string name="backup_restore_body_none">Erstellt am %1$s.\n\nIn dieser Sicherung sind keine Adressen, deine bleiben also, wie sie sind.\n\nDeine Einstellungen werden ersetzt; Datenschutz-Einstellungen können nur strenger werden. Deine PIN und die App-Sperre bleiben, wie sie sind.</string>
+    <string name="backup_saved_without_some">Gespeichert, aber ohne Adressen, die sich nicht öffnen lassen</string>
     <string name="backup_restore_confirm">Wiederherstellen</string>
     <string name="backup_restored">Wiederhergestellt</string>
     <string name="backup_not_valid">Das ist keine BinCtrl-Sicherung</string>

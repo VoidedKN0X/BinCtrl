@@ -113,8 +113,12 @@ object SettingsBackups {
         return e
     }
 
-    /** Your addresses become the backup's (the same place or id once). */
+    /**
+     * Your addresses become the backup's (the same place or id once). A backup without any leaves yours: up to 0.1.10 one
+     * could be made while the addresses hadn't been read.
+     */
     fun applyAddresses(cur: Addresses, e: SettingsExport): Addresses {
+        if (e.addresses.isEmpty()) return cur
         val list = mutableListOf<Address>()
         for (a in e.addresses) if (list.none { it.id == a.id || it.samePlace(a) }) list += a
         return cur.copy(list = list.take(MAX_ADDRESSES)).normalized()

@@ -57,37 +57,47 @@ fun BackupGroup() {
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        if (c.settings.safe.unreadable.value) {
-            toast(R.string.settings_file_unreadable)
-            return@rememberLauncherForActivityResult
-        }
-        val text = SettingsBackups.export(
-            SettingsBackups.from(
-                c.addresses.all.value, c.settings.settings.value, PulseAccent.enabled, PulseAccent.reduceTransparency,
-                BuildConfig.VERSION_NAME, OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString(),
-            ),
-        )
         val app = context.applicationContext
         // In the app's scope, so leaving Settings right after picking the file doesn't cut the file short.
         c.appScope.launch {
+            // Android may have ended BinCtrl while the file was picked: wait for both, and never write a file without them.
+            val addresses = c.addresses.current()
+            val settings = c.settings.saved()
+            if (addresses == null || settings == null) {
+                val why = if (addresses == null) R.string.backup_unreadable else R.string.settings_file_unreadable
+                withContext(Dispatchers.Main) { Toast.makeText(app, why, Toast.LENGTH_LONG).show() }
+                return@launch
+            }
+            val saved = if (c.addresses.aside.value) R.string.backup_saved_without_some else R.string.saved
+            val text = SettingsBackups.export(
+                SettingsBackups.from(
+                    addresses, settings, PulseAccent.enabled, PulseAccent.reduceTransparency,
+                    BuildConfig.VERSION_NAME, OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString(),
+                ),
+            )
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
                     app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
                 }
             }.isSuccess
             withContext(Dispatchers.Main) {
-                Toast.makeText(app, if (ok) R.string.saved else R.string.couldnt_write, Toast.LENGTH_LONG).show()
+                Toast.makeText(app, if (ok) saved else R.string.couldnt_write, Toast.LENGTH_LONG).show()
             }
         }
     }
 
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        if (c.settings.safe.unreadable.value) {
-            toast(R.string.settings_file_unreadable)
-            return@rememberLauncherForActivityResult
-        }
         scope.launch {
+            // What the backup replaces is said first, so it has to be known.
+            if (c.addresses.current() == null) {
+                toast(R.string.backup_unreadable)
+                return@launch
+            }
+            if (c.settings.saved() == null) {
+                toast(R.string.settings_file_unreadable)
+                return@launch
+            }
             val result = runCatching {
                 val text = withContext(Dispatchers.IO) { readSmall(context, uri) } ?: throw BackupFormatException(newer = false)
                 SettingsBackups.parse(text)
@@ -119,7 +129,8 @@ fun BackupGroup() {
             title = { Text(stringResource(R.string.backup_restore_title), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
-                    stringResource(R.string.backup_restore_body, b.created?.take(10) ?: "?", b.addresses.size, c.addresses.all.value.list.size),
+                    if (b.addresses.isEmpty()) stringResource(R.string.backup_restore_body_none, b.created?.take(10) ?: "?")
+                    else stringResource(R.string.backup_restore_body, b.created?.take(10) ?: "?", b.addresses.size, c.addresses.all.value.list.size),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },

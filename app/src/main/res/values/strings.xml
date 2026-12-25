@@ -129,6 +129,8 @@
     <string name="backup_restore_sub">Replaces your addresses and settings, after you confirm</string>
     <string name="backup_restore_title">Restore this backup?</string>
     <string name="backup_restore_body">Made on %1$s.\n\nAddresses: %2$d (replaces your %3$d)\n\nYour settings are replaced too; privacy settings can only get stricter. Your PIN and app lock stay as they are.</string>
+    <string name="backup_restore_body_none">Made on %1$s.\n\nThere are no addresses in this backup, so yours stay as they are.\n\nYour settings are replaced; privacy settings can only get stricter. Your PIN and app lock stay as they are.</string>
+    <string name="backup_saved_without_some">Saved, but without addresses that can\'t be opened</string>
     <string name="backup_restore_confirm">Restore</string>
     <string name="backup_restored">Restored</string>
     <string name="backup_not_valid">That isn\'t a BinCtrl backup</string>

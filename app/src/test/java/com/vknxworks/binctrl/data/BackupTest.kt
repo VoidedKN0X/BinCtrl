@@ -119,6 +119,13 @@ class BackupTest {
     }
 
     @Test
+    fun aBackupWithoutAddressesLeavesYours() {
+        val yours = SettingsBackups.applyAddresses(Addresses(), SettingsBackups.parse("""{"app":"BinCtrl","addresses":[{"id":"a","zipcode_id":"9000-1","street_id":"s","house_number":"1"}]}"""))
+        assertEquals(1, yours.list.size)
+        assertEquals(yours, SettingsBackups.applyAddresses(yours, SettingsBackups.parse("""{"app":"BinCtrl","settings":{}}""")))
+    }
+
+    @Test
     fun privacyOnlyStricter() {
         val cur = AppSettings(lockTimeout = LockTimeout.MINUTES_5, hideScreenshots = true)
         val looser = SettingsBackups.parse("""{"app":"BinCtrl","settings":{"lockTimeout":"RESTART","hideScreenshots":false,"hideRecents":true}}""")

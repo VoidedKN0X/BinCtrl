@@ -96,6 +96,8 @@
     <string name="backup_restore_sub">Vervangt je adressen en instellingen, nadat je bevestigt</string>
     <string name="backup_restore_title">Deze back-up terugzetten?</string>
     <string name="backup_restore_body">Gemaakt op %1$s.\n\nAdressen: %2$d (vervangt je %3$d)\n\nJe instellingen worden ook vervangen; privacy-instellingen kunnen alleen strenger worden. Je pincode en app-vergrendeling blijven zoals ze zijn.</string>
+    <string name="backup_restore_body_none">Gemaakt op %1$s.\n\nEr staan geen adressen in deze back-up, dus de jouwe blijven zoals ze zijn.\n\nJe instellingen worden vervangen; privacy-instellingen kunnen alleen strenger worden. Je pincode en appvergrendeling blijven zoals ze zijn.</string>
+    <string name="backup_saved_without_some">Bewaard, maar zonder adressen die niet geopend kunnen worden</string>
     <string name="backup_restore_confirm">Terugzetten</string>
     <string name="backup_restored">Teruggezet</string>
     <string name="backup_not_valid">Dat is geen BinCtrl-back-up</string>

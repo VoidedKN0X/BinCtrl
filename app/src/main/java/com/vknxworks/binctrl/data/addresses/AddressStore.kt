@@ -28,6 +28,8 @@ class AddressStore(dir: File, keys: DataKeyStore, scope: CoroutineScope, onNotSa
     /** The file can't be opened. It stays as it is and nothing is saved while this is true. */
     val unreadable: StateFlow<Boolean> = kept.unreadable
     val mayStartEmpty: StateFlow<Boolean> = kept.mayStartEmpty
+    /** Addresses that can't be opened are kept aside: they aren't in [all], nor in a backup. */
+    val aside: StateFlow<Boolean> = kept.aside
 
     init {
         kept.start()

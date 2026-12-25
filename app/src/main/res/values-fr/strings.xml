@@ -100,6 +100,8 @@
     <string name="backup_restore_sub">Remplace vos adresses et réglages, après confirmation</string>
     <string name="backup_restore_title">Restaurer cette sauvegarde ?</string>
     <string name="backup_restore_body">Créée le %1$s.\n\nAdresses : %2$d (remplacent vos %3$d)\n\nVos réglages sont aussi remplacés ; les réglages de confidentialité ne peuvent que devenir plus stricts. Votre code PIN et le verrouillage de l\'app restent tels quels.</string>
+    <string name="backup_restore_body_none">Créée le %1$s.\n\nCette sauvegarde ne contient aucune adresse : les vôtres restent telles quelles.\n\nVos réglages sont remplacés ; ceux de confidentialité ne peuvent que devenir plus stricts. Votre code PIN et le verrouillage restent tels quels.</string>
+    <string name="backup_saved_without_some">Enregistré, mais sans les adresses impossibles à ouvrir</string>
     <string name="backup_restore_confirm">Restaurer</string>
     <string name="backup_restored">Restauré</string>
     <string name="backup_not_valid">Ce n\'est pas une sauvegarde BinCtrl</string>
