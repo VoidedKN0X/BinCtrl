@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.1.12 (2026-12-26)
 
-CHECKED_LINE
+Checked before this release was published, on a Samsung Galaxy S9, with a made-up address and made-up answers, in test copies shrunk like the released ones, without internet and without a crash. By tapping: typing the PIN after updating from 0.1.11, where the address and its calendar stayed; turning the app lock off and on again; and "Forgot PIN?" while answers were still 20 seconds away: address, calendar, calendar file and key were gone, and still were after the answers had come in. An address added after that stayed after a restart. "Clear saved data" was tapped too, but BinCtrl fetches the calendar again right after it, so whether an earlier answer was dropped couldn't be seen; that, and removing an address, was only tested automatically. The answers and the refresh were started with test commands. Not seen: Recycle!'s real server, a reminder, a file that can't be deleted, a real fingerprint, and the reset with a real screen lock.
 
 ### Fixed
 - **A calendar you deleted no longer comes back by itself.** When BinCtrl was just fetching the calendar of an address, the answer was still saved after "Forgot PIN?", after "Clear saved data" and after you removed that address. What was fetched before is now dropped.
