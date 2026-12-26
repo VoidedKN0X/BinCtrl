@@ -4,6 +4,16 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.13 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into BinCtrl.
+- A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
+- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- A recycling park's "opens Tuesday" is written with a capital again in English and German.
+
 ## v0.1.12 (2026-12-26)
 
 Checked before this release was published, on a Samsung Galaxy S9, with a made-up address and made-up answers, in test copies shrunk like the released ones, without internet and without a crash. By tapping: typing the PIN after updating from 0.1.11, where the address and its calendar stayed; turning the app lock off and on again; and "Forgot PIN?" while answers were still 20 seconds away: address, calendar, calendar file and key were gone, and still were after the answers had come in. An address added after that stayed after a restart. "Clear saved data" was tapped too, but BinCtrl fetches the calendar again right after it, so whether an earlier answer was dropped couldn't be seen; that, and removing an address, was only tested automatically. The answers and the refresh were started with test commands. Not seen: Recycle!'s real server, a reminder, a file that can't be deleted, a real fingerprint, and the reset with a real screen lock.

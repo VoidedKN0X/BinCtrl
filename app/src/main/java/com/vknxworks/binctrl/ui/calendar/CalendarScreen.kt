@@ -60,6 +60,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.container
+import com.vknxworks.binctrl.data.ChosenFile
 import com.vknxworks.binctrl.data.Ics
 import com.vknxworks.binctrl.data.addresses.Address
 import com.vknxworks.binctrl.data.guide.Guide
@@ -324,9 +325,11 @@ fun rememberSaveIcs(a: Address, d: AddressData, showEvents: Boolean): () -> Unit
         c.appScope.launch {
             val ok = runCatching {
                 withContext(Dispatchers.IO) {
-                    app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(icsText(app, a, d, showEvents).toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+                    val text = icsText(app, a, d, showEvents)
+                    app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
                 }
             }.isSuccess
+            if (!ok) withContext(Dispatchers.IO) { ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
             withContext(Dispatchers.Main) { toast(app, app.getString(if (ok) R.string.saved else R.string.couldnt_write)) }
         }
     }

@@ -54,6 +54,14 @@ object Format {
         else -> dateLabel(context, d)
     }
 
+    /** [relativeDay] in the middle of a sentence: "tomorrow", "Tuesday", in Dutch "dinsdag". */
+    fun relativeDayInline(context: Context, d: LocalDate, today: LocalDate): String =
+        inSentence(relativeDay(context, d, today), d.toEpochDay() - today.toEpochDay(), locale(context).language)
+
+    /** A weekday keeps its capital in English and German; Dutch and French write all of them small. */
+    internal fun inSentence(day: String, inDays: Long, language: String): String =
+        if (inDays in 0..1 || language == "nl" || language == "fr") day.lowercase() else day
+
     /** "in 3 days", "in 2 weeks". */
     fun inDays(context: Context, n: Long): String = when (n) {
         0L -> context.getString(R.string.today_lower)

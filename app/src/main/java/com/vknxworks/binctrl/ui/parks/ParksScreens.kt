@@ -98,7 +98,7 @@ fun statusText(context: Context, s: ParkStatus, today: LocalDate, clock: ClockFo
     is ParkStatus.OpenUntil -> context.getString(R.string.open_until, Format.hm(context, s.until, clock))
     is ParkStatus.OpensAt -> context.getString(
         R.string.closed_opens,
-        if (s.inDays == 0) Format.hm(context, s.from, clock) else "${Format.relativeDay(context, s.day, today).lowercase()} ${Format.hm(context, s.from, clock)}",
+        if (s.inDays == 0) Format.hm(context, s.from, clock) else "${Format.relativeDayInline(context, s.day, today)} ${Format.hm(context, s.from, clock)}",
     )
 }
 

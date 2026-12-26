@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.binctrl.BuildConfig
 import com.vknxworks.binctrl.R
 import com.vknxworks.binctrl.container
+import com.vknxworks.binctrl.data.ChosenFile
 import com.vknxworks.binctrl.data.settings.BackupFormatException
 import com.vknxworks.binctrl.data.settings.SettingsBackups
 import com.vknxworks.binctrl.data.settings.SettingsExport
@@ -65,6 +66,7 @@ fun BackupGroup() {
             val settings = c.settings.saved()
             if (addresses == null || settings == null) {
                 val why = if (addresses == null) R.string.backup_unreadable else R.string.settings_file_unreadable
+                withContext(Dispatchers.IO) { ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
                 withContext(Dispatchers.Main) { Toast.makeText(app, why, Toast.LENGTH_LONG).show() }
                 return@launch
             }
@@ -80,6 +82,7 @@ fun BackupGroup() {
                     app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
                 }
             }.isSuccess
+            if (!ok) withContext(Dispatchers.IO) { ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
             withContext(Dispatchers.Main) {
                 Toast.makeText(app, if (ok) saved else R.string.couldnt_write, Toast.LENGTH_LONG).show()
             }
@@ -147,7 +150,7 @@ fun BackupGroup() {
                             return@launch
                         }
                         removed.filter { id -> next.find(id) == null }.forEach { c.calendar.forget(it) }
-                        val kept = c.settings.update { SettingsBackups.apply(b.settings, it) }
+                        val kept = c.settings.update(quiet = true) { SettingsBackups.apply(b.settings, it) }
                         withContext(Dispatchers.Main) {
                             b.settings.wallpaperColour?.let { PulseAccent.set(it) }
                             b.settings.reduceTransparency?.let { PulseAccent.changeReduceTransparency(it) }

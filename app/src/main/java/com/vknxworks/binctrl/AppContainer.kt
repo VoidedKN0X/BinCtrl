@@ -10,7 +10,6 @@ import com.vknxworks.binctrl.data.api.RecycleApi
 import com.vknxworks.binctrl.data.crypto.DataKeyStore
 import com.vknxworks.binctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.binctrl.data.lock.LockVault
-import com.vknxworks.binctrl.data.settings.AppSettings
 import com.vknxworks.binctrl.data.settings.SettingsRepository
 import com.vknxworks.binctrl.remind.Reminders
 import com.vknxworks.binctrl.ui.lock.AppLock
@@ -89,10 +88,8 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { vault.setUp(pin) }
     }
 
-    /** Turns the app lock off (after the PIN was confirmed). */
-    fun disableLock() {
-        vault.disable()
-    }
+    /** After the PIN was confirmed. Nothing is sealed with the lock here. Throws, still on, when it can't or the app locked. */
+    fun disableLock() = vault.turnOff()
 
     /**
      * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot

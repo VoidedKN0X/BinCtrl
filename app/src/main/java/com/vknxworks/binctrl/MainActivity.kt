@@ -1,5 +1,6 @@
 package com.vknxworks.binctrl
 
+import com.vknxworks.binctrl.ui.components.NotSavedNotice
 import com.vknxworks.binctrl.ui.components.SettingsNotice
 import android.content.Intent
 import android.os.Bundle
@@ -123,6 +124,7 @@ class MainActivity : ComponentActivity() {
                 AppLockGate {
                     AppRoot()
                     if (AppLock.request == null) SettingsNotice(c.settings.safe)
+                    NotSavedNotice(c.settings.notSaved)
                 }
             }
         }
