@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.1.13 (2026-12-26)
 
-Not checked on a phone yet.
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up address and a made-up Recycle! server, without a crash of BinCtrl. **With a test copy shrunk like the released one:** updating from 0.1.12 with a PIN, with the address and its calendar still there; a wrong PIN and then the right one; the PIN page on its side in English, German and Dutch, also with larger text and with the phone turned while typing; "Cancel" and Back while the lock is being turned off and on; Settings, light and dark, with normal and larger text; and the Calendar, Sorting and Parks pages, with "opens Tuesday". **With a test build:** a setting while BinCtrl's folder can't be written, which says so and works again afterwards; and turning on fingerprint unlock with a stand-in for the finger: it stayed off after a wrong PIN, went on after the right PIN and the finger, and opened BinCtrl at the next start. **On an Android emulator:** the Upcoming and Parks pages, Settings and the PIN pages in English, German, French and Dutch, dark with normal text and light with text at twice the size. **Not tried:** a real fingerprint, a phone that is really full, and Recycle!'s own server in this version.
 
 ### Fixed
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into BinCtrl.
