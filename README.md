@@ -136,7 +136,7 @@ Found a security problem? Please don't open a public issue: [report it privately
 - **Brussels:** addresses in the Brussels-Capital Region have no collections in Recycle!'s data (Bruxelles-Propreté publishes its own calendar), so BinCtrl can't show them.
 - **Reminders to the minute:** BinCtrl uses Android's ordinary alarms, which Android may bring a few minutes late to save battery, instead of asking for the exact-alarm permission. A reminder is about the next morning, so a few minutes don't matter, and one that comes too late to matter is skipped.
 - **Writing into your calendar by itself:** "Add to calendar" hands an .ics file to your calendar app, which asks which calendar to use, rather than writing into the calendar storage behind your back (that would need the calendar permission).
-- **A home-screen widget:** not in this first version; the reminders and the launcher shortcuts are the way to see the next collection without opening the app.
+- **A home-screen widget:** there is none; the reminders and the launcher shortcuts are the way to see the next collection without opening the app.
 - **Theme in the app:** like every Ctrl app on Android, BinCtrl follows your phone's dark theme setting, so the Linux version's Theme setting (and Pure black) isn't there. A backup from Linux keeps its theme for Linux.
 
 ## How BinCtrl is made
