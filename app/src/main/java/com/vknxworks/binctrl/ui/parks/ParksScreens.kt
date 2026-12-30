@@ -58,6 +58,7 @@ import com.vknxworks.binctrl.ui.common.AddressHeader
 import com.vknxworks.binctrl.ui.common.Format
 import com.vknxworks.binctrl.ui.common.IconTile
 import com.vknxworks.binctrl.ui.common.NoData
+import com.vknxworks.binctrl.ui.common.loaded
 import com.vknxworks.binctrl.ui.common.openMap
 import com.vknxworks.binctrl.ui.common.openUrl
 import com.vknxworks.binctrl.ui.common.rememberOnScreen
@@ -81,9 +82,7 @@ import com.vknxworks.binctrl.ui.nav.rememberTabScrollState
 import com.vknxworks.binctrl.ui.theme.CtrlColors
 import com.vknxworks.binctrl.ui.theme.Gutter
 import com.vknxworks.binctrl.ui.theme.PulseColors
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -285,14 +284,10 @@ fun PointsScreen() {
             return@LaunchedEffect
         }
         state = PointsState.Loading
-        state = try {
-            val list = withContext(Dispatchers.IO) { api.points(type, area[0], area[1], area[2], area[3]) }
-            PointsState.Done(list.sortedWith(compareBy<Point>({ it.zipcode != zip }, { it.zipcode }, { it.name.get().lowercase() })))
-        } catch (e: ApiException) {
-            PointsState.Failed(e.problem)
-        } catch (e: Exception) {
-            PointsState.Failed(ApiProblem.NETWORK)
-        }
+        state = loaded { api.points(type, area[0], area[1], area[2], area[3]) }.fold(
+            { list -> PointsState.Done(list.sortedWith(compareBy<Point>({ it.zipcode != zip }, { it.zipcode }, { it.name.get().lowercase() }))) },
+            { PointsState.Failed((it as? ApiException)?.problem ?: ApiProblem.NETWORK) },
+        )
     }
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(stringResource(R.string.collection_points))

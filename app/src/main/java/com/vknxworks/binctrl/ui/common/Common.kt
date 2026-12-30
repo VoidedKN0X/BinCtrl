@@ -20,8 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
@@ -218,7 +220,7 @@ fun AddressPicker(onDismiss: () -> Unit, onManage: () -> Unit) {
     val all by c.addresses.all.collectAsStateWithLifecycle()
     CtrlBottomSheet(onDismissRequest = onDismiss) {
         Text(stringResource(R.string.addresses), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-        Column(Modifier.padding(bottom = 24.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             all.list.forEach { a ->
                 val sel = a.id == all.current?.id
                 SheetRow(a.title, a.cityLine, if (sel) Icons.Outlined.Check else Icons.Outlined.Delete, selected = sel) {

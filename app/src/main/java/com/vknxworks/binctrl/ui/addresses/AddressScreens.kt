@@ -59,6 +59,7 @@ import com.vknxworks.binctrl.ui.common.AddressesUnreadable
 import com.vknxworks.binctrl.ui.common.Format
 import com.vknxworks.binctrl.ui.common.IconTile
 import com.vknxworks.binctrl.ui.common.SheetRow
+import com.vknxworks.binctrl.ui.common.loaded
 import com.vknxworks.binctrl.ui.common.toast
 import com.vknxworks.binctrl.ui.components.ConfirmDialog
 import com.vknxworks.binctrl.ui.components.CtrlAlertDialog
@@ -155,7 +156,7 @@ fun AddressesScreen() {
         val i = all.list.indexOfFirst { it.id == a.id }
         CtrlBottomSheet(onDismissRequest = { menu = null }) {
             Text(a.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            Column(Modifier.padding(bottom = 24.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
                 SheetRow(stringResource(R.string.rename), null, Icons.Outlined.Edit) { menu = null; renaming = a }
                 if (i > 0) SheetRow(stringResource(R.string.move_up), null, Icons.Outlined.ArrowUpward) { menu = null; c.addresses.update { it.shift(a.id, -1) } }
                 if (i in 0 until all.list.size - 1) SheetRow(stringResource(R.string.move_down), null, Icons.Outlined.ArrowDownward) { menu = null; c.addresses.update { it.shift(a.id, 1) } }
@@ -244,17 +245,11 @@ private fun <T> SearchStep(
         delay(350)
         busy = true
         status = context.getString(R.string.searching)
-        try {
-            val list = withContext(Dispatchers.IO) { search(q) }
+        loaded { search(q) }.onSuccess { list ->
             results = list.take(60)
             status = if (list.isEmpty()) context.getString(R.string.nothing_found_spelling) else ""
-        } catch (e: ApiException) {
-            status = Format.problem(context, e.problem)
-        } catch (e: Exception) {
-            status = Format.problem(context, ApiProblem.NETWORK)
-        } finally {
-            busy = false
-        }
+        }.onFailure { status = Format.problem(context, (it as? ApiException)?.problem ?: ApiProblem.NETWORK) }
+        busy = false
     }
     Column(Modifier.fillMaxSize().imePadding()) {
         ScreenTopBar(title)

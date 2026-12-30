@@ -1,6 +1,15 @@
 package com.vknxworks.binctrl.ui.components
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.window.DialogProperties
 import com.vknxworks.binctrl.ui.theme.islandToggle
 import com.vknxworks.binctrl.ui.theme.islandTrack
 import com.vknxworks.binctrl.ui.theme.islandBar
@@ -71,6 +80,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -310,7 +320,7 @@ fun CtrlButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -414,22 +424,39 @@ fun CtrlAlertDialog(
     // Protects a destructive confirmation from other apps' overlays while it shows.
     guard: Boolean = false,
 ) {
+    // In a low window (a phone on its side) or with large text, icon, title and text scroll together: the title alone left no room for the text.
+    val low = text != null && with(LocalDensity.current) { fontScale >= 1.3f || LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             GuardWindow(guard)
-            confirmButton()
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
         },
-        dismissButton = dismissButton,
-        title = title,
-        text = text,
-        modifier = Modifier.border(1.dp, CtrlColors.Outline, CtrlShapes.Dialog),
+        title = title.takeUnless { low },
+        text = if (low) ({ AllScrolls(null, title, text) }) else text,
+        modifier = (if (low) Modifier.padding(horizontal = 16.dp) else Modifier).border(1.dp, CtrlColors.Outline, CtrlShapes.Dialog),
+        // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+        properties = DialogProperties(usePlatformDefaultWidth = !low),
         shape = CtrlShapes.Dialog,
         containerColor = CtrlColors.Surface,
         titleContentColor = CtrlColors.Text,
         textContentColor = CtrlColors.Muted,
         tonalElevation = 0.dp,
     )
+}
+
+@Composable
+private fun AllScrolls(icon: (@Composable () -> Unit)?, title: (@Composable () -> Unit)?, text: (@Composable () -> Unit)?) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = if (icon != null) Alignment.CenterHorizontally else Alignment.Start) {
+        icon?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.AccentText, it) }
+        title?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { ProvideTextStyle(MaterialTheme.typography.headlineSmall, it) } }
+        // The text can hold a part that scrolls by itself. That needs a limit, and this one is never reached.
+        Box(Modifier.heightIn(max = 4000.dp)) { text?.invoke() }
+    }
 }
 
 /**
