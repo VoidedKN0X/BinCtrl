@@ -4,6 +4,14 @@ What changed in each BinCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.15 (2027-01-02)
+
+Checked before this release was published, with builds shrunk like the released one that could only reach a made-up waste service on the test computer, and without a crash. **On a Samsung Galaxy S9:** updated from 0.1.14 with the app lock on, where a wrong PIN was refused and the right one opened the app, and the address, the calendar and a changed setting were kept; an address added, its calendar, the sorting guide and the recycling parks; nine settings changed, which were kept after a restart; and a panel that fills the screen on its side, when to lock again, in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. **Not tried:** the real Recycle! service, and a real fingerprint.
+
+### Fixed
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. BinCtrl has the same kind of panel; a narrow strip above it stays free now.
+- With large text or the phone on its side, the question about settings that can't be read scrolls to its end, like the other questions.
+
 ## v0.1.14 (2026-12-30)
 
 Checked before this release was published, with a made-up address and a made-up Recycle! server, and without a crash of BinCtrl. **On a Samsung Galaxy S9, with a test copy shrunk like the released one:** updating from 0.1.13 with a PIN, with the address and its calendar still there, a wrong PIN refused and the right one accepted; and typing on while a search took five or six seconds: 0.1.13 showed nothing for about three seconds, 0.1.14 "Searching…" until the answer was there, three times in a row and looked at several times a second. Choosing another kind of collection point while the list was still loading ended with the right list in both versions. **On an Android emulator, with a test build and the largest text:** the pages, lists and questions in German and French, upright and on their side, and, before an address was added, in English on its side, with "Clear saved data" readable to its last word. **Not tried again,** because nothing in them changed: reminders, the calendar file, backups, and turning the lock or the fingerprint on and off. **Not tried:** the real Recycle! service.
